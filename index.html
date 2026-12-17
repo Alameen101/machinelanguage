@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine language, bit by bit</title>
+<meta name="claude:search" content="An interactive explainer of machine language built around a tiny working 8-bit computer with 16 bytes of memory. You step through its fetch, decode and execute cycle, flip individual bits to rewrite the program, and load sample programs that add, count down and multiply. Below it are guides to the instruction set, reading binary and hex, and how real x86 and ARM processors encode the same program. Similar to an educational CPU simulator or a computer architecture lesson.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--panel:#0f3257;--deep:#071a2e;--line:#2a5a88;--sky:#8fd3ff;--pink:#ff5c8a;--ink:#fff;--mute:#b9cde2;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.band+.band{border-top:1px solid var(--line)}
+h1{font-weight:300;font-size:clamp(34px,5.4vw,56px);line-height:1.05;margin:0 0 14px;letter-spacing:-.01em}
+h2{font-weight:300;font-size:clamp(28px,3.6vw,40px);line-height:1.1;margin:0 0 16px}
+h3{font-weight:800;font-size:19px;margin:0 0 6px}
+p{margin:0 0 14px;max-width:68ch}
+.lede{font-size:clamp(17px,1.6vw,20px);color:var(--mute);max-width:62ch;margin-bottom:28px}
+code,.mono{font-family:var(--mono);font-size:.92em}
+code{overflow-wrap:anywhere;color:var(--sky)}
+pre,.scroll{overflow-x:auto}
+strong{font-weight:800}
+.pink{color:var(--pink)}
+.sky{color:var(--sky)}
+
+/* simulator */
+.sim{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.sim{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.mhead,.row{display:grid;grid-template-columns:2.2em auto minmax(0,1fr) 3em;gap:10px;align-items:center}
+.mhead{font-size:14px;color:var(--mute);padding:0 8px 8px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.mhead span:last-child,.num{text-align:right}
+.row{padding:3px 8px;border-radius:8px;border:2px solid transparent}
+.row.pc{border-color:var(--pink)}
+.row.cur{background:rgba(255,92,138,.16);border-color:var(--pink)}
+.row.hit{background:rgba(143,211,255,.15);border-color:var(--sky)}
+.ad{font-family:var(--mono);font-size:14px;color:var(--mute)}
+.bits{display:flex;gap:3px}
+.bit{width:30px;height:30px;border-radius:6px;border:1.5px solid var(--line);background:transparent;color:var(--mute);font:700 14px var(--mono);padding:0;cursor:pointer}
+.bit:nth-child(5){margin-left:8px}
+.bit.op.on{background:var(--sky);border-color:var(--sky);color:var(--deep)}
+.bit.ar.on{background:#fff;border-color:#fff;color:var(--deep)}
+.bit:hover{border-color:var(--sky)}
+.bit:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.as{font-family:var(--mono);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.num{font-family:var(--mono);font-size:14px;color:var(--mute)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-top:12px}
+.key i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+@media(max-width:560px){.mhead,.row{grid-template-columns:1.6em auto minmax(0,1fr);gap:6px}.num,.mhead span:last-child{display:none}.bit{width:24px;height:28px;font-size:12px}.bit:nth-child(5){margin-left:5px}.panel{padding:10px}.row{padding:3px 4px}}
+
+.regs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.reg{background:var(--deep);border-radius:10px;padding:10px 12px}
+.reg b{display:block;font-size:14px;font-weight:600;color:var(--mute)}
+.reg span{font:700 20px var(--mono)}
+.reg small{display:block;font-size:13px;color:var(--mute)}
+.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0 10px}
+.ph{text-align:center;padding:8px 4px;border-radius:8px;border:1.5px solid var(--line);font-weight:600;font-size:15px;color:var(--mute)}
+.ph.on{background:var(--pink);border-color:var(--pink);color:#fff}
+#msg{min-height:5.2em;background:var(--deep);border-radius:10px;padding:12px 14px;margin:0 0 12px;font-size:16px;max-width:none}
+.out{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:44px;margin-bottom:12px}
+.out b{font-weight:600;color:var(--mute);margin-right:4px}
+.out span{font:700 18px var(--mono);background:var(--sky);color:var(--deep);border-radius:6px;padding:2px 10px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+button.b,select{min-height:44px;font:600 16px "Hanken Grotesk",system-ui,sans-serif;border-radius:10px;border:1.5px solid var(--line);background:var(--deep);color:#fff;padding:0 16px;cursor:pointer}
+button.b.main{background:var(--pink);border-color:var(--pink)}
+button.b:disabled{opacity:.45;cursor:default}
+.pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.pick label{font-size:15px;color:var(--mute)}
+
+/* layers */
+.steps{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.step{background:var(--panel);border-radius:14px;padding:16px;border:1px solid var(--line)}
+.step pre{background:var(--deep);border-radius:8px;padding:10px 12px;margin:10px 0;font:14px/1.6 var(--mono);color:var(--sky)}
+.step p{font-size:16px;color:var(--mute);margin:0}
+.arrow{color:var(--pink);font-weight:800}
+
+/* byte anatomy + isa */
+.two{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}}
+.anat{display:flex;gap:4px;margin:14px 0 8px}
+.anat div{flex:1;text-align:center;font:700 clamp(18px,3vw,28px) var(--mono);padding:10px 0;border-radius:8px}
+.anat .o{background:var(--sky);color:var(--deep)}
+.anat .a{background:#fff;color:var(--deep)}
+.anat .gap{flex:0 0 10px;padding:0}
+.alab{display:flex;gap:14px;font-size:15px;color:var(--mute)}
+.alab div{flex:1}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:14px;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:8px 10px;border-bottom:1px solid rgba(42,90,136,.5);vertical-align:top}
+td:first-child,td:nth-child(2){font-family:var(--mono);white-space:nowrap}
+td:nth-child(2){color:var(--sky);font-weight:700}
+
+/* cycle */
+.cyc{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);margin-bottom:22px}
+@media(min-width:760px){.cyc{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cyc div{border-top:4px solid var(--pink);padding-top:12px}
+.cyc p{font-size:16px;color:var(--mute)}
+.note{background:var(--panel);border-left:4px solid var(--sky);border-radius:0 12px 12px 0;padding:16px 18px;max-width:none}
+.note p{margin:0;max-width:none}
+
+/* binary explorer */
+.bx{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+.bx button{width:clamp(36px,9vw,60px);min-height:62px;border-radius:10px;border:2px solid var(--line);background:transparent;color:#fff;font:700 22px var(--mono);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
+.bx button small{font:400 12px "Hanken Grotesk",sans-serif;color:var(--mute)}
+.bx button.on{background:var(--sky);border-color:var(--sky);color:var(--deep)}
+.bx button.on small{color:var(--deep)}
+.bx button:nth-child(5){margin-left:10px}
+.bxr{display:flex;flex-wrap:wrap;gap:12px 34px}
+.bxr div b{display:block;font-size:14px;color:var(--mute);font-weight:600}
+.bxr div span{font:700 clamp(22px,3vw,30px) var(--mono)}
+
+/* real cpus */
+.cpus{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.cpus{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cpu-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.cpu-card pre{background:var(--deep);border-radius:8px;padding:12px 14px;font:14px/1.7 var(--mono);margin:10px 0 12px}
+.cpu-card pre .h{color:var(--sky)}
+.cpu-card pre .c{color:var(--mute)}
+.cpu-card p{font-size:16px;color:var(--mute);margin:0}
+
+.try{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);padding:0;margin:0;list-style:none;counter-reset:t}
+@media(min-width:820px){.try{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.try li{background:var(--panel);border-radius:14px;padding:16px 18px;border:1px solid var(--line)}
+.try li p{font-size:16px;color:var(--mute);margin:0}
+footer{color:var(--mute);font-size:15px}
+@media(prefers-reduced-motion:no-preference){.row,.ph,.bit{transition:background-color .15s,border-color .15s}}
+</style>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+  <h1>Machine language, bit by bit</h1>
+  <p class="lede">A processor understands nothing but numbers. Each byte in memory is an instruction, or data for one. Below is a small working computer with 16 bytes of memory. Press <strong>Next phase</strong> to watch it read, decode and carry out its program, or click any bit to rewrite the program yourself.</p>
+
+  <div class="sim">
+    <section class="panel" aria-label="Memory">
+      <div class="mhead"><span>Addr</span><span>Bits: <span class="sky">opcode</span> | operand</span><span>Read as an instruction</span><span>Value</span></div>
+      <div id="rows"></div>
+      <div class="key"><span><i style="border:2px solid var(--pink)"></i>Next byte to fetch (PC)</span><span><i style="background:rgba(255,92,138,.4)"></i>Instruction being run</span><span><i style="background:rgba(143,211,255,.35)"></i>Memory it touched</span></div>
+    </section>
+
+    <section class="panel" aria-label="Processor">
+      <div class="regs">
+        <div class="reg"><b>PC: program counter</b><span id="rPC"></span><small>address of the next instruction</small></div>
+        <div class="reg"><b>IR: instruction register</b><span id="rIR"></span><small id="rIRd"></small></div>
+        <div class="reg"><b>A: accumulator</b><span id="rA"></span><small id="rAd"></small></div>
+        <div class="reg"><b>Instructions run</b><span id="rN"></span><small id="rH"></small></div>
+      </div>
+      <div class="phases"><div class="ph" id="p0">Fetch</div><div class="ph" id="p1">Decode</div><div class="ph" id="p2">Execute</div></div>
+      <p id="msg" aria-live="polite"></p>
+      <div class="out" id="out"></div>
+      <div class="ctl">
+        <button class="b main" id="bPhase">Next phase</button>
+        <button class="b" id="bInst">Next instruction</button>
+        <button class="b" id="bRun">Run</button>
+        <button class="b" id="bReset">Reset CPU</button>
+      </div>
+      <div class="pick">
+        <label for="preset">Program</label>
+        <select id="preset"></select>
+        <label for="speed">Speed</label>
+        <select id="speed"><option value="700">Slow</option><option value="280" selected>Medium</option><option value="50">Fast</option></select>
+      </div>
+    </section>
+  </div>
+</div>
+</header>
+
+<section class="band" id="layers">
+<div class="wrap">
+  <h2>Every program ends up as bytes like these</h2>
+  <p>Whatever language you write in, the processor only ever runs machine code. Each layer below is translated into the one after it.</p>
+  <div class="steps">
+    <div class="step"><h3>1. You write code</h3><pre>x = 5 + 3
+show(x)</pre><p>Readable by people. The processor can't run this directly.</p></div>
+    <div class="step"><h3><span class="arrow">→</span> 2. Assembly</h3><pre>LDA 14
+ADD 15
+OUT
+HLT</pre><p>A compiler turns it into simple steps. An interpreter, like Python's, is itself a machine-code program that does this as it goes.</p></div>
+    <div class="step"><h3><span class="arrow">→</span> 3. Machine code</h3><pre>0001 1110
+0010 1111
+1110 0000
+1111 0000</pre><p>An assembler swaps each name for its number. This is machine language: the program as the CPU stores it.</p></div>
+    <div class="step"><h3><span class="arrow">→</span> 4. Electricity</h3><pre>1 = high voltage
+0 = low voltage</pre><p>Each bit is a wire or memory cell that is on or off. Transistors use the opcode bits to route the others through the circuits.</p></div>
+  </div>
+</div>
+</section>
+
+<section class="band" id="isa">
+<div class="wrap two">
+  <div>
+    <h2>One byte, two halves</h2>
+    <p>In this computer every instruction is one byte, or 8 bits. The left four bits are the <strong class="sky">opcode</strong>, which says what to do. The right four are the <strong>operand</strong>, which says what to do it to: usually a memory address from 0 to 15.</p>
+    <div class="anat"><div class="o">0</div><div class="o">0</div><div class="o">1</div><div class="o">0</div><div class="gap"></div><div class="a">1</div><div class="a">1</div><div class="a">1</div><div class="a">1</div></div>
+    <div class="alab"><div><strong class="sky">0010</strong> = ADD</div><div><strong>1111</strong> = address 15</div></div>
+    <p style="margin-top:16px">So <code>0010 1111</code> means "add the number stored at address 15 to A". The full list of these meanings is the processor's <strong>instruction set</strong>. Every type of CPU has its own.</p>
+  </div>
+  <div>
+    <h2>This CPU's ten instructions</h2>
+    <div class="scroll">
+    <table class="stack">
+      <thead><tr><th>Opcode</th><th>Name</th><th>What it does</th></tr></thead>
+      <tbody id="isaBody"></tbody>
+    </table>
+    </div>
+    <p style="font-size:15px;color:var(--mute);margin-top:10px">Opcodes 1000 to 1101 aren't used, so this CPU treats them like NOP. Arithmetic wraps at 256: 255 + 1 gives 0, like a car odometer.</p>
+  </div>
+</div>
+</section>
+
+<section class="band" id="cycle">
+<div class="wrap">
+  <h2>The CPU repeats one loop, billions of times a second</h2>
+  <div class="cyc">
+    <div><h3>Fetch</h3><p>Read the byte at the address in PC and copy it into the instruction register, IR. Add 1 to PC so it points at the next byte.</p></div>
+    <div><h3>Decode</h3><p>Split IR into opcode and operand. The opcode bits switch on the circuits for that operation, such as the adder for ADD.</p></div>
+    <div><h3>Execute</h3><p>Do it: move a number, add, store, or jump by overwriting PC. Then start over with the next fetch.</p></div>
+  </div>
+  <div class="note"><p><strong>Code and data look the same.</strong> The byte <code>0000 0101</code> is the number 5, but if PC ever reaches it, the CPU runs it as <code>NOP 5</code>. Nothing marks a byte as code or data. It only matters whether PC points at it. Programs that jump to the wrong place crash for this reason, and this is also why some security attacks work.</p></div>
+</div>
+</section>
+
+<section class="band" id="binary">
+<div class="wrap">
+  <h2>Reading binary and hex</h2>
+  <p>Each bit position is worth double the one to its right. Add up the positions that are 1 to get the value. Programmers often write bytes in <strong>hexadecimal</strong>: each group of 4 bits becomes one digit from 0 to 9 or A to F, so a byte is always exactly two hex digits. Click the bits:</p>
+  <div class="bx" id="bx"></div>
+  <div class="bxr">
+    <div><b>Decimal</b><span id="bxD"></span></div>
+    <div><b>Hex</b><span id="bxH"></span></div>
+    <div><b>As an instruction here</b><span id="bxI" class="sky"></span></div>
+  </div>
+</div>
+</section>
+
+<section class="band" id="real">
+<div class="wrap">
+  <h2>Real CPUs work the same way, with bigger vocabularies</h2>
+  <p>Here is the same "5 + 3" program in real machine code for the two most common processor families, written in hex. Each line shows the bytes followed by their assembly.</p>
+  <div class="cpus">
+    <div class="cpu-card">
+      <h3>x86-64: most PCs and servers</h3>
+<pre><span class="h">B8 05 00 00 00</span>  <span class="c">mov eax, 5</span>
+<span class="h">83 C0 03</span>        <span class="c">add eax, 3</span>
+<span class="h">C3</span>              <span class="c">ret</span></pre>
+      <p>Instructions are 1 to 15 bytes long. <code>B8</code> means "put the next 4 bytes in register EAX", and the 5 comes stored backwards (<code>05 00 00 00</code>). This byte order is called little-endian.</p>
+    </div>
+    <div class="cpu-card">
+      <h3>ARM64: phones, Apple Silicon Macs</h3>
+<pre><span class="h">52 80 00 A0</span>     <span class="c">mov w0, #5</span>
+<span class="h">11 00 0C 00</span>     <span class="c">add w0, w0, #3</span>
+<span class="h">D6 5F 03 C0</span>     <span class="c">ret</span></pre>
+      <p>Every instruction is exactly 4 bytes, shown here as 32-bit words. Inside <code>11000C00</code>, specific bit fields give the operation (add), the number 3 and the register w0, just as the halves of a byte do in the toy CPU above.</p>
+    </div>
+  </div>
+  <div class="note" style="margin-top:18px"><p><strong>Same program, different bytes.</strong> A program compiled for x86 is meaningless to an ARM chip, because the two use different instruction sets. This is why apps are built separately for each kind of processor, and why Apple needed a translator called Rosetta when Macs moved to ARM. Real CPUs also have many registers, not one A, and thousands of instructions. The loop is still fetch, decode, execute.</p></div>
+</div>
+</section>
+
+<section class="band" id="try">
+<div class="wrap">
+  <h2>Things to try in the computer above</h2>
+  <ul class="try">
+    <li><h3>Change an input</h3><p>Load "Add two numbers". Click bits at address 15 to change it from 3 (<code>0000 0011</code>) to 10 (<code>0000 1010</code>), then Reset and Run. The output becomes 15.</p></li>
+    <li><h3>Remove the brake</h3><p>In "Add two numbers", set address 3 to <code>0000 0000</code> to delete HLT. Run it: the CPU walks into your data, runs the 5 and 3 as instructions and loops forever.</p></li>
+    <li><h3>Write a program from scratch</h3><p>Choose "Empty memory" and enter <code>0101 0111</code>, <code>1110 0000</code>, <code>1111 0000</code> at addresses 0 to 2. That is LDI 7, OUT, HLT, and the output will be 7.</p></li>
+    <li><h3>Trace a loop</h3><p>Load "Multiply 3 × 4" and use Next instruction. The CPU has no multiply instruction, so it adds 3 four times, counting down at address 14 and jumping back with JMP until JZ ends the loop.</p></li>
+  </ul>
+</div>
+</section>
+
+<footer class="band"><div class="wrap">The computer on this page is a simplified teaching design in the style of classic 8-bit machines. Your edits to its memory stay on this page while it's open.</div></footer>
+
+<script>
+{
+const OPS={
+  0:['NOP','Do nothing.',0],
+  1:['LDA','Load: copy memory[addr] into A.',1],
+  2:['ADD','A = A + memory[addr].',1],
+  3:['SUB','A = A − memory[addr].',1],
+  4:['STA','Store: copy A into memory[addr].',1],
+  5:['LDI','Load immediate: A = the operand itself (0 to 15).',2],
+  6:['JMP','Jump: set PC to addr, so the next fetch happens there.',1],
+  7:['JZ','Jump only if A is 0; otherwise carry on.',1],
+  14:['OUT','Show A on the output display.',0],
+  15:['HLT','Halt: stop the processor.',0]
+};
+const e=(o,a)=>o<<4|a;
+const pad=a=>{const m=new Array(16).fill(0);for(const[k,v]of Object.entries(a))m[k]=v;return m};
+const PRESETS=[
+  {n:'Add two numbers',m:pad({0:e(1,14),1:e(2,15),2:e(14,0),3:e(15,0),14:5,15:3})},
+  {n:'Count down from 5',m:pad({0:e(1,14),1:e(14,0),2:e(3,15),3:e(7,5),4:e(6,1),5:e(14,0),6:e(15,0),14:5,15:1})},
+  {n:'Multiply 3 × 4',m:pad({0:e(1,13),1:e(2,12),2:e(4,13),3:e(1,14),4:e(3,15),5:e(4,14),6:e(7,8),7:e(6,0),8:e(1,13),9:e(14,0),10:e(15,0),12:3,13:0,14:4,15:1})},
+  {n:'Empty memory',m:new Array(16).fill(0)}
+];
+const bin=(v,n=8)=>{const s=v.toString(2).padStart(n,'0');return n===8?s.slice(0,4)+' '+s.slice(4):s};
+const hex=v=>v.toString(16).toUpperCase().padStart(2,'0');
+const dis=v=>{const o=OPS[v>>4],a=v&15;if(!o)return 'NOP (unused '+bin(v>>4,4)+')';return o[2]?o[0]+' '+a:o[0]};
+
+let S;
+const fresh=p=>({mem:PRESETS[p].m.slice(),preset:p,pc:0,a:0,ir:0,cur:-1,hit:-1,phase:0,halted:false,out:[],n:0,xb:0b00101111,
+  msg:'Ready. PC is 0, so the first fetch will read address 0. Press Next phase.'});
+const $=id=>document.getElementById(id);
+let timer=null;
+
+function step(){
+  if(S.halted)return;
+  if(S.phase===0){
+    S.cur=S.pc;S.ir=S.mem[S.pc];S.hit=-1;
+    const np=(S.pc+1)&15;
+    S.msg=`<strong>Fetch.</strong> Read the byte at address ${S.pc} (<code>${bin(S.ir)}</code>) into IR, then move PC on to ${np}.`;
+    S.pc=np;S.phase=1;
+  }else if(S.phase===1){
+    const op=S.ir>>4,a=S.ir&15,o=OPS[op];
+    S.msg=o?`<strong>Decode.</strong> Opcode <code>${bin(op,4)}</code> means <strong>${o[0]}</strong>: ${o[1]}`+(o[2]===1?` Operand <code>${bin(a,4)}</code> is address ${a}.`:o[2]===2?` Operand <code>${bin(a,4)}</code> is the number ${a}.`:' The operand bits are ignored.')
+      :`<strong>Decode.</strong> Opcode <code>${bin(op,4)}</code> isn't assigned to anything, so this CPU does nothing.`;
+    S.phase=2;
+  }else{
+    const op=S.ir>>4,x=S.ir&15,m=S.mem[x];let t;
+    switch(op){
+      case 1:S.a=m;S.hit=x;t=`Copied ${m} from address ${x} into A.`;break;
+      case 2:{const r=S.a+m;t=`A was ${S.a}; added ${m} from address ${x} to get ${r&255}`+(r>255?' (wrapped past 255).':'.');S.a=r&255;S.hit=x;break}
+      case 3:{const r=S.a-m;t=`A was ${S.a}; subtracted ${m} from address ${x} to get ${(r+256)&255}`+(r<0?' (wrapped below 0).':'.');S.a=(r+256)&255;S.hit=x;break}
+      case 4:S.mem[x]=S.a;S.hit=x;t=`Wrote A (${S.a}) into address ${x}.`;break;
+      case 5:S.a=x;t=`Put the number ${x} straight into A.`;break;
+      case 6:S.pc=x;t=`Set PC to ${x}. The next fetch reads from there.`;break;
+      case 7:if(S.a===0){S.pc=x;t=`A is 0, so PC jumps to ${x}.`}else t=`A is ${S.a}, not 0, so no jump. PC stays at ${S.pc}.`;break;
+      case 14:S.out.push(S.a);t=`Sent A (${S.a}) to the output display.`;break;
+      case 15:S.halted=true;t='The processor stops. Press Reset CPU to run it again.';break;
+      default:t='Nothing happened.';
+    }
+    S.msg=`<strong>Execute.</strong> ${t}`;
+    S.phase=0;S.n++;
+    if(S.n>=500&&!S.halted){pause();S.msg+=' Paused after 500 instructions. This program may loop forever.'}
+  }
+  if(S.halted)pause();
+}
+function inst(){do step();while(S.phase!==0&&!S.halted)}
+function pause(){clearInterval(timer);timer=null;$('bRun').textContent='Run'}
+function run(){
+  if(timer){pause();render();return}
+  if(S.halted)return;
+  if(S.n>=500)S.n=0;
+  $('bRun').textContent='Pause';
+  timer=setInterval(()=>{step();render()},+$('speed').value);
+}
+
+function render(){
+  $('rows').innerHTML=S.mem.map((v,i)=>{
+    const cls=S.phase>0&&i===S.cur?'cur':(S.phase===0&&i===S.pc&&!S.halted?'pc':'')+(i===S.hit?' hit':'');
+    let b='';
+    for(let k=7;k>=0;k--){const on=v>>k&1;b+=`<button class="bit ${k>3?'op':'ar'}${on?' on':''}" data-a="${i}" data-k="${k}" aria-label="Address ${i}, bit ${k}, is ${on}">${on}</button>`}
+    return `<div class="row ${cls}"><span class="ad">${i}</span><span class="bits">${b}</span><span class="as">${dis(v)}</span><span class="num">${v}</span></div>`;
+  }).join('');
+  $('rPC').textContent=bin(S.pc,4)+'  '+S.pc;
+  $('rIR').textContent=bin(S.ir);
+  $('rIRd').textContent=S.cur<0?'nothing fetched yet':dis(S.ir);
+  $('rA').textContent=bin(S.a);
+  $('rAd').textContent='= '+S.a+(S.a===0?', zero':'');
+  $('rN').textContent=S.n;
+  $('rH').textContent=S.halted?'halted':timer?'running':'ready';
+  [0,1,2].forEach(i=>$('p'+i).classList.toggle('on',!S.halted&&(S.phase+2)%3===i&&S.cur>=0));
+  $('msg').innerHTML=S.msg;
+  $('out').innerHTML='<b>Output</b>'+(S.out.length?S.out.map(v=>`<span>${v}</span>`).join(''):'<i style="color:var(--mute)">nothing yet</i>');
+  $('bPhase').disabled=$('bInst').disabled=S.halted;
+  $('bRun').disabled=S.halted;
+  $('preset').value=S.preset;
+  renderBx();
+  window.claude?.hot?.snapshot?.(()=>S);
+}
+
+function renderBx(){
+  let h='';
+  for(let k=7;k>=0;k--){const on=S.xb>>k&1;h+=`<button class="${on?'on':''}" data-k="${k}" aria-label="Bit worth ${1<<k}, is ${on}">${on}<small>${1<<k}</small></button>`}
+  $('bx').innerHTML=h;
+  const parts=[];for(let k=7;k>=0;k--)if(S.xb>>k&1)parts.push(1<<k);
+  $('bxD').textContent=S.xb+(parts.length>1?' = '+parts.join(' + '):'');
+  $('bxH').textContent=hex(S.xb)+'  ('+bin(S.xb)+')';
+  $('bxI').textContent=dis(S.xb);
+}
+
+function start(d){
+  S=d&&Array.isArray(d.mem)&&d.mem.length===16?Object.assign(fresh(0),d):fresh(0);
+  $('preset').innerHTML=PRESETS.map((p,i)=>`<option value="${i}">${p.n}</option>`).join('');
+  $('isaBody').innerHTML=Object.entries(OPS).map(([k,o])=>`<tr><td>${bin(+k,4)}</td><td>${o[0]}${o[2]===1?' addr':o[2]===2?' n':''}</td><td>${o[1]}</td></tr>`).join('');
+  $('rows').addEventListener('click',ev=>{
+    const t=ev.target.closest('.bit');if(!t)return;
+    const a=+t.dataset.a,k=+t.dataset.k;
+    S.mem[a]^=1<<k;
+    S.msg=`You changed address ${a} to <code>${bin(S.mem[a])}</code>, which reads as <strong>${dis(S.mem[a])}</strong> or the number ${S.mem[a]}.`;
+    render();
+    const nb=document.querySelector(`.bit[data-a="${a}"][data-k="${k}"]`);nb&&nb.focus();
+  });
+  $('bx').addEventListener('click',ev=>{
+    const t=ev.target.closest('button');if(!t)return;
+    const k=+t.dataset.k;S.xb^=1<<k;render();
+    const nb=document.querySelector(`#bx button[data-k="${k}"]`);nb&&nb.focus();
+  });
+  $('bPhase').onclick=()=>{step();render()};
+  $('bInst').onclick=()=>{inst();render()};
+  $('bRun').onclick=()=>run();
+  $('bReset').onclick=()=>{pause();Object.assign(S,{pc:0,a:0,ir:0,cur:-1,hit:-1,phase:0,halted:false,out:[],n:0,msg:'CPU reset: PC = 0, A = 0. Memory is kept as it is, including your edits.'});render()};
+  $('preset').onchange=ev=>{pause();const xb=S.xb;S=fresh(+ev.target.value);S.xb=xb;S.msg=`Loaded "${PRESETS[S.preset].n}". Press Next phase or Run.`;render()};
+  $('speed').onchange=()=>{if(timer){pause();run()}};
+  render();
+}
+const h=window.claude?.hot;
+h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body>
+</html>

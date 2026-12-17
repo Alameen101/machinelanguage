@@ -1,0 +1,19 @@
+; Exercise 1.10 (fixed): count down from 3, output 3 2 1 0.
+; The broken version had JZ 2 at address 3, which jumps back into the loop forever.
+; The fix is JZ 5, which jumps to the final OUT, then HLT.
+0001 1110  ; 0: LDA 14
+1110 0000  ; 1: OUT
+0011 1111  ; 2: SUB 15
+0111 0101  ; 3: JZ 5
+0110 0001  ; 4: JMP 1
+1110 0000  ; 5: OUT
+1111 0000  ; 6: HLT
+0000 0000  ; 7
+0000 0000  ; 8
+0000 0000  ; 9
+0000 0000  ; 10
+0000 0000  ; 11
+0000 0000  ; 12
+0000 0000  ; 13
+0000 0011  ; 14: 3
+0000 0001  ; 15: 1
