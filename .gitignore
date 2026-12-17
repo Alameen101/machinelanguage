@@ -1,0 +1,4 @@
+# built example binaries
+examples/*.o
+examples/add
+examples/hello
