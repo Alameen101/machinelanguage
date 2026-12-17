@@ -1,0 +1,2471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine language course</title>
+<meta name="claude:search" content="A complete self-paced course on machine language, from binary and a toy CPU through logic gates, RISC-V and x86-64 assembly, compilers, reverse engineering, performance and a capstone emulator project. Readers move through nine modules with lessons, labs, quizzes and checklists, ticking items to track progress in a sidebar with an overall progress bar. Dark navy pages with light text, like an online course platform or textbook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--panel:#0f3257;--deep:#071a2e;--line:#2a5a88;--sky:#8fd3ff;--pink:#ff5c8a;--ink:#fff;--mute:#b9cde2;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--sky)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+
+.top{padding:clamp(22px,3.5vw,44px) max(4vw,16px) 22px;border-bottom:1px solid var(--line)}
+.top-in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:14px 40px;align-items:end;justify-content:space-between}
+.top h1{font-weight:300;font-size:clamp(30px,4.6vw,50px);line-height:1.05;margin:0 0 8px}
+.top p{margin:0;color:var(--mute);max-width:60ch}
+.overall{min-width:240px;flex:0 1 340px}
+.overall b{font:800 clamp(30px,4vw,44px)/1 "Hanken Grotesk",sans-serif;color:var(--sky)}
+.overall span{color:var(--mute);font-size:15px;margin-left:8px}
+.bar{height:10px;border-radius:5px;background:var(--deep);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:var(--pink);border-radius:5px}
+
+.layout{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:0 40px;padding:0 max(4vw,16px)}
+@media(min-width:960px){.layout{grid-template-columns:280px minmax(0,1fr)}}
+nav{padding-top:22px}
+@media(min-width:960px){nav{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding-bottom:24px}}
+nav summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 16px;font-weight:600}
+nav summary::-webkit-details-marker{display:none}
+nav summary::after{content:"▾";color:var(--sky)}
+nav details[open] summary::after{content:"▴"}
+@media(min-width:960px){nav summary{display:none}}
+nav ol{list-style:none;margin:10px 0 0;padding:0}
+nav li a{display:flex;align-items:center;gap:10px;justify-content:space-between;min-height:44px;padding:8px 12px;border-radius:10px;text-decoration:none;color:var(--ink);font-size:16px;border:1.5px solid transparent}
+nav li a:hover{background:var(--panel)}
+nav li a.on{background:var(--panel);border-color:var(--pink)}
+nav li a small{flex:none;font:600 13px var(--mono);color:var(--mute)}
+nav li a small.done{color:var(--sky)}
+nav .reset{margin:16px 0 0;background:none;border:1.5px solid var(--line);color:var(--mute);border-radius:10px;min-height:44px;padding:0 14px;font:600 15px "Hanken Grotesk",sans-serif;cursor:pointer;width:100%}
+nav .note{font-size:13px;color:var(--mute);margin:10px 4px 0}
+
+main{padding:22px 0 64px;max-width:820px}
+article h1{font-weight:300;font-size:clamp(30px,4vw,44px);line-height:1.08;margin:6px 0 14px}
+article h2{font-weight:600;font-size:clamp(23px,2.6vw,28px);line-height:1.2;margin:40px 0 12px;padding-top:22px;border-top:1px solid var(--line)}
+article h3{font-weight:800;font-size:19px;margin:28px 0 8px}
+article p,article li{max-width:72ch}
+article hr{display:none}
+article strong{font-weight:800}
+article blockquote{margin:18px 0;padding:12px 18px;background:var(--panel);border-left:4px solid var(--sky);border-radius:0 12px 12px 0}
+article blockquote p{margin:0}
+article code{font-family:var(--mono);font-size:.88em;color:var(--sky);overflow-wrap:anywhere}
+article pre{position:relative;background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:14px;line-height:1.6}
+article pre code{color:#e6f1ff;overflow-wrap:normal;font-size:inherit}
+.copy{position:absolute;top:6px;right:6px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:600 13px "Hanken Grotesk",sans-serif;min-height:32px;padding:0 10px;cursor:pointer}
+.scroll{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;font-size:15px;width:100%}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:14px;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:8px 10px;border-bottom:1px solid rgba(42,90,136,.5);vertical-align:top}
+article details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 18px;margin:16px 0}
+article details summary{cursor:pointer;min-height:48px;display:flex;align-items:center}
+article details[open]{padding-bottom:12px}
+li.task{list-style:none;margin-left:-1.4em}
+li.task label{display:flex;gap:12px;align-items:flex-start;cursor:pointer;padding:6px 0}
+li.task input{flex:none;width:22px;height:22px;margin:3px 0 0;accent-color:var(--pink);cursor:pointer}
+li.task input:checked+span{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--pink)}
+.pager{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:48px}
+.pager a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--ink);min-height:44px}
+.pager a small{display:block;color:var(--mute);font-size:14px}
+.pager a.next{text-align:right;grid-column:2}
+.pager a:hover{border-color:var(--sky)}
+.pagestat{display:inline-flex;gap:8px;align-items:center;font-size:14px;color:var(--mute);background:var(--panel);border-radius:999px;padding:4px 12px;margin:0}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding:20px max(4vw,16px)}
+footer div{max-width:1240px;margin:0 auto}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div>
+      <h1>Machine language: beginner to expert</h1>
+      <p>Nine modules, 18 weeks full-time. Work through each page in order and tick items as you finish them. Your progress is saved in this browser.</p>
+    </div>
+    <div class="overall" aria-live="polite"><b id="pct">0%</b><span id="cnt"></span><div class="bar"><i id="bar"></i></div></div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav aria-label="Course pages">
+    <details id="menu">
+      <summary><span id="cur">Course menu</span></summary>
+      <ol id="nav"></ol>
+      <button class="reset" id="reset" type="button">Reset my progress</button>
+      <p class="note">Code, solutions and tests are in the course's GitHub repository. Links to them open there.</p>
+    </details>
+  </nav>
+  <main>
+    <p class="pagestat" id="pstat" hidden></p>
+<article id="p-start-here" hidden><h1>Start here: how to take this course</h1>
+<p>These instructions take you from nothing installed to finishing the course, one step at a time. Read this page once fully, then follow it in order.</p>
+<hr />
+<h2>What you need</h2>
+<ul>
+<li><strong>A computer:</strong> Windows 10/11, macOS or Linux. Any machine from the last 8 years is fine.</li>
+<li><strong>Time:</strong> about 35 hours a week for 18 weeks (full-time), or about 10 hours a week for 14–15 months (part-time). The content is the same; only the pace changes.</li>
+<li><strong>Internet:</strong> for the videos, the free courses and installing tools.</li>
+<li><strong>No experience needed.</strong> If you've never programmed, Module 1 tells you what to learn in parallel.</li>
+</ul>
+<hr />
+<h2>Step 1: Get the course files</h2>
+<p><strong>Option A, easiest:</strong> on the repository's GitHub page, click the green <strong>Code</strong> button, then <strong>Download ZIP</strong>. Unzip it somewhere easy to find, such as your Documents folder.</p>
+<p><strong>Option B, using Git</strong> (better, because you can keep your own work in Git too). In a terminal:</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/Alameen101/machinelanguage.git
+</code></pre></div>
+<blockquote>
+<p>If the repository is private, log in to GitHub first. Option A works in the browser; for Option B, Git will ask you to sign in.</p>
+</blockquote>
+<hr />
+<h2>Step 2: Open the course</h2>
+<p>You can read the course in either of two ways. The content is the same.</p>
+<ul>
+<li><strong>The course website:</strong> open <strong><code>course.html</code></strong> (in the top folder) in any web browser by double-clicking it. It has every module, a progress tracker that remembers what you've ticked, and next/previous buttons. Your ticks are saved in that browser only.</li>
+<li><strong>On GitHub:</strong> open the <code>course/</code> folder on the repository page and click <a href="#overview"><code>README.md</code></a>, then each module in order.</li>
+</ul>
+<p>Also open <strong><code>index.html</code></strong> (top folder). It's the interactive toy computer you'll use all through Module 1.</p>
+<hr />
+<h2>Step 3: Install the tools</h2>
+<p>You need these from Module 4 onwards, but install them in week 1 so any problems surface early.</p>
+<h3>Windows</h3>
+<ol>
+<li>Click Start, type <strong>PowerShell</strong>, right-click it, and choose <strong>Run as administrator</strong>.</li>
+<li>
+<p>Run:</p>
+<div class="highlight"><pre><span></span><code>wsl<span class="w"> </span>--install
+</code></pre></div>
+</li>
+<li>
+<p>Restart the computer when it asks.</p>
+</li>
+<li>After restarting, an <strong>Ubuntu</strong> window opens. Choose a username and password, and write them down: you'll need the password for <code>sudo</code>.</li>
+<li>In the Ubuntu window, continue with the <strong>Linux</strong> steps below. From now on, the Ubuntu window is your terminal for this course.</li>
+<li>To reach your downloaded course files from Ubuntu, they're under <code>/mnt/c/Users/&lt;your Windows name&gt;/…</code>. It's easier to <code>git clone</code> inside Ubuntu (Step 1, Option B).</li>
+<li>
+<p>To open the current Ubuntu folder in Windows Explorer:</p>
+<div class="highlight"><pre><span></span><code>explorer.exe<span class="w"> </span>.
+</code></pre></div>
+</li>
+</ol>
+<h3>macOS</h3>
+<ol>
+<li>Open <strong>Terminal</strong> (Applications → Utilities).</li>
+<li>
+<p>Install Apple's developer tools:</p>
+<div class="highlight"><pre><span></span><code>xcode-select<span class="w"> </span>--install
+</code></pre></div>
+</li>
+<li>
+<p>Install <a href="https://brew.sh" target="_blank" rel="noopener">Homebrew</a> by following the one-line command on its home page, then:</p>
+<div class="highlight"><pre><span></span><code>brew<span class="w"> </span>install<span class="w"> </span>nasm
+</code></pre></div>
+</li>
+<li>
+<p><strong>Check your chip:</strong> Apple menu → About This Mac. If it says <strong>Apple M1/M2/M3/M4…</strong>, your Mac uses ARM64. The x86-64 parts (Module 5 onwards) need a Linux x86-64 machine. Easy options are a free-tier cloud Linux server or a friend's PC. Module 5 explains the alternatives. Modules 1–4 work fine on any Mac.</p>
+</li>
+</ol>
+<h3>Linux (Ubuntu/Debian), and WSL</h3>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>apt<span class="w"> </span>update<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>build-essential<span class="w"> </span>nasm<span class="w"> </span>gdb<span class="w"> </span>binutils<span class="w"> </span>xxd<span class="w"> </span>python3<span class="w"> </span>git
+</code></pre></div>
+<p>Optional, for testing RISC-V code and the capstone (Modules 4 and 9):</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>gcc-riscv64-linux-gnu<span class="w"> </span>qemu-user
+</code></pre></div>
+<h3>Also install (any system)</h3>
+<ul>
+<li>
+<p><strong>Java</strong> (version 21), needed by RARS (Module 4) and Ghidra (Module 7). On Ubuntu/WSL:</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>openjdk-21-jdk
+</code></pre></div>
+<p>On Mac: <code>brew install openjdk@21</code>.
+- <strong>The Nand2Tetris software</strong> (Modules 2–3): download from <a href="https://www.nand2tetris.org/software" target="_blank" rel="noopener">nand2tetris.org</a>, or use the online IDE linked there.
+- <strong>A text editor:</strong> <a href="https://code.visualstudio.com" target="_blank" rel="noopener">VS Code</a> is a good free choice.</p>
+</li>
+</ul>
+<hr />
+<h2>Step 4: Check that everything works</h2>
+<p>In your terminal, go into the course folder and run the course's self-test:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>machinelanguage
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>bash<span class="w"> </span>course/tests/run_all.sh
+</code></pre></div>
+<p><strong>Expected:</strong> a list of <code>PASS</code> lines ending in <code>ALL PASSED</code>. <code>SKIP</code> lines for RISC-V are fine if you didn't install the optional RISC-V tools.</p>
+<p><strong>If something fails:</strong> the line says which tool. Re-run that tool's install command from Step 3. <code>command not found</code> means it isn't installed.</p>
+<h3>Setup checklist</h3>
+<ul>
+<li class="task"><label><input type="checkbox" data-k="start-here-1"> <span>I have the course files on my computer</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="start-here-2"> <span><code>course.html</code> and <code>index.html</code> open in my browser</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="start-here-3"> <span>My terminal works (Ubuntu window on Windows, Terminal on Mac)</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="start-here-4"> <span>The tools are installed and <code>run_all.sh</code> ends with <code>ALL PASSED</code></span></label></li>
+<li class="task"><label><input type="checkbox" data-k="start-here-5"> <span>Java and the Nand2Tetris software are installed</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="start-here-6"> <span>I've made a <code>notes/</code> folder (or private repo) for my daily log</span></label></li>
+</ul>
+<hr />
+<h2>Step 5: Your first week, day by day</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Day</th>
+<th>Morning (study, about 3 h)</th>
+<th>Afternoon (labs, about 3.5 h)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Mon</strong></td>
+<td>Set up (Steps 1–4). Read Module 1 lessons 1.1–1.2</td>
+<td>Open <code>index.html</code>; do everything in "Things to try". Labs 1.1–1.2</td>
+</tr>
+<tr>
+<td><strong>Tue</strong></td>
+<td>Crash Course CS episodes 1–6. Lesson 1.3</td>
+<td>Labs 1.3–1.5. Memorise the hex table</td>
+</tr>
+<tr>
+<td><strong>Wed</strong></td>
+<td>Crash Course CS episodes 7–12. Lessons 1.4–1.6</td>
+<td>Labs 1.6–1.8 on the toy CPU</td>
+</tr>
+<tr>
+<td><strong>Thu</strong></td>
+<td><em>Code</em> (Petzold) chapters, or rewatch the hardest episodes</td>
+<td>Labs 1.9–1.10. Module 1 project A</td>
+</tr>
+<tr>
+<td><strong>Fri</strong></td>
+<td>Module 1 quiz, closed book, then check answers</td>
+<td>Project B. Explain fetch–decode–execute out loud. Tick the checkpoint</td>
+</tr>
+</tbody>
+</table></div>
+<p>End every day with 30 minutes writing your <strong>log</strong>: what you learned, what confused you, and one question for tomorrow.</p>
+<hr />
+<h2>How every week works after that</h2>
+<p>Each module page has the same parts. Use them in this order:</p>
+<ol>
+<li><strong>Goals:</strong> read them first so you know what you're aiming for.</li>
+<li><strong>Lessons:</strong> short explanations written for this course. Read them before the outside material.</li>
+<li><strong>Study:</strong> the outside courses, books and videos, with time estimates. This is where most of the hours go.</li>
+<li><strong>Labs:</strong> small exercises. Always try for <strong>at least 30 minutes</strong> before looking at a solution, and type programs yourself rather than copying.</li>
+<li><strong>Project:</strong> a bigger piece of work that pulls the module together.</li>
+<li><strong>Quiz:</strong> closed book, on the last day of the module. Answers are hidden under "Answers"; click to open them.</li>
+<li><strong>Checkpoint:</strong> don't move on until you can tick every box. If you can't, spend another day or two. Being behind schedule is fine. Gaps are not.</li>
+</ol>
+<p><strong>Full-time day:</strong> 9:00–12:00 study · 13:00–16:30 labs · 16:30–17:00 log. Friday: quiz, catch-up, and teach one topic out loud.
+<strong>Part-time week:</strong> two evenings of 1.5 hours (study) plus one 5–6 hour weekend session (labs and project).</p>
+<hr />
+<h2>The 18-week calendar</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Week</th>
+<th>Module</th>
+<th>Focus this week</th>
+<th>End-of-week goal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1 Bits &amp; bytes</td>
+<td>Binary, hex, two's complement, the toy CPU</td>
+<td>Module 1 checkpoint ticked</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2 Logic → CPU</td>
+<td>Gates; Nand2Tetris Project 1</td>
+<td>All 15 Project 1 chips pass</td>
+</tr>
+<tr>
+<td>3</td>
+<td>2 Logic → CPU</td>
+<td>Adders, ALU, memory; Projects 2–3; Ben Eater videos</td>
+<td>Module 2 checkpoint</td>
+</tr>
+<tr>
+<td>4</td>
+<td>3 Machine language</td>
+<td>Hack machine language; Project 4; start Project 5</td>
+<td><code>Mult.asm</code> and <code>Fill.asm</code> work</td>
+</tr>
+<tr>
+<td>5</td>
+<td>3 Machine language</td>
+<td>Finish Project 5; Project 6 assembler; toy assembler lab</td>
+<td>Module 3 checkpoint</td>
+</tr>
+<tr>
+<td>6</td>
+<td>4 RISC-V</td>
+<td>RARS/Ripes; labs 4.1–4.5</td>
+<td>All five functions work</td>
+</tr>
+<tr>
+<td>7</td>
+<td>4 RISC-V</td>
+<td>Encoding; disassembler project</td>
+<td>Disassembler passes all 26 vectors</td>
+</tr>
+<tr>
+<td>8</td>
+<td>5 x86-64</td>
+<td>OST2 Arch 1001 (first half); labs 5.1–5.3</td>
+<td>Harness passes three functions</td>
+</tr>
+<tr>
+<td>9</td>
+<td>5 x86-64</td>
+<td>OST2 (second half); encoding and GDB labs</td>
+<td>Decode <code>8B 44 B7 08</code> by hand</td>
+</tr>
+<tr>
+<td>10</td>
+<td>5 x86-64</td>
+<td>Projects A (raw bytes) and B (<code>upper</code>)</td>
+<td>Module 5 checkpoint</td>
+</tr>
+<tr>
+<td>11</td>
+<td>6 C → machine code</td>
+<td>Pipeline, optimizer, data layout; labs 6.1–6.3</td>
+<td>Read <code>-O2</code> output fluently</td>
+</tr>
+<tr>
+<td>12</td>
+<td>6 C → machine code</td>
+<td>Linking labs 6.4–6.6; Bomb Lab</td>
+<td>Bomb defused</td>
+</tr>
+<tr>
+<td>13</td>
+<td>7 Reverse engineering</td>
+<td>Ghidra; labs 7.1–7.2</td>
+<td>Recovered a stripped check function</td>
+</tr>
+<tr>
+<td>14</td>
+<td>7 Reverse engineering</td>
+<td>Overflow and defence labs; Attack Lab</td>
+<td>Module 7 checkpoint</td>
+</tr>
+<tr>
+<td>15</td>
+<td>8 Performance</td>
+<td>Pipelines, branches, caches; <code>bench.c</code>; optimisation report</td>
+<td>Module 8 checkpoint</td>
+</tr>
+<tr>
+<td>16</td>
+<td>9 Capstone</td>
+<td>Milestone 1 (e.g. ELF loader + core)</td>
+<td><code>hello.elf</code> runs</td>
+</tr>
+<tr>
+<td>17</td>
+<td>9 Capstone</td>
+<td>Milestone 2 (complete the ISA)</td>
+<td>All test programs match</td>
+</tr>
+<tr>
+<td>18</td>
+<td>9 Capstone</td>
+<td>Milestone 3; write-up; demo</td>
+<td>Course complete 🎓</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Part-time:</strong> each row takes about 3–4 weeks instead of one.</p>
+<hr />
+<h2>When you get stuck</h2>
+<p>Work through this list in order. Most problems are solved by step 3.</p>
+<ol>
+<li><strong>Re-read the lesson</strong> for that topic, slowly. Then re-read the exact error message.</li>
+<li><strong>Shrink the problem:</strong> make the smallest program that still shows the issue.</li>
+<li><strong>Watch the machine:</strong> use <code>--trace</code> (toy CPU), the simulator's step button (Nand2Tetris, RARS, Ripes) or <code>gdb</code> with <code>stepi</code> (x86-64). Compare what each instruction <em>actually</em> does with what you expected. The first difference is your bug.</li>
+<li><strong>Check the solution</strong> for that lab, <em>after</em> 30 minutes of honest effort, and make sure you understand every line before moving on.</li>
+<li><strong>Ask:</strong> the Nand2Tetris site has a Q&amp;A forum, and OST2 has a discussion community. When asking, say what you expected, what happened, and what you already tried. You can also ask Claude to explain a concept or review your code.</li>
+<li><strong>Take a break.</strong> Many bugs are found in the first five minutes after one.</li>
+</ol>
+<hr />
+<h2>Keeping your work</h2>
+<ul>
+<li>Keep your own solutions in your own Git repository (private if it includes Nand2Tetris projects, whose authors ask that solutions not be published). Commit at the end of every day.</li>
+<li>Keep your daily log in the same repository, in a <code>notes/</code> folder.</li>
+<li>Your progress ticks on <code>course.html</code> are saved in your browser only. If you switch browsers or clear site data, you'll need to tick them again, so your Git log is the real record.</li>
+</ul>
+<hr />
+<h2>Ready?</h2>
+<p>Go to <a href="#overview">the course overview</a>, then start <strong><a href="#module-01">Module 1: Bits, bytes and the toy CPU</a></strong>.</p></article>
+<article id="p-overview" hidden><h1>Machine Language: Beginner to Expert</h1>
+<p>A full-time course that takes you from "what is a bit?" to reading, writing, debugging and reverse-engineering real machine code on x86-64 and RISC-V.</p>
+<p><strong>New here? Read <a href="#start-here">START-HERE.md</a> first</strong>: step-by-step setup and instructions. Prefer a website? Open <code>course.html</code> in the top folder.</p>
+<p>It's built on the free courses and tools in <a href="https://github.com/Alameen101/machinelanguage/blob/main/LEARNING-PATH.md" target="_blank" rel="noopener"><code>../LEARNING-PATH.md</code></a>. This course is the plan that ties them together: what to study each day, written lessons, exercises with tested solutions, projects, quizzes and checkpoints.</p>
+<hr />
+<h2>At a glance</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Length</strong></td>
+<td>18 weeks full-time (about 35 hours a week, about 630 hours)</td>
+</tr>
+<tr>
+<td><strong>Part-time</strong></td>
+<td>About 10 hours a week takes roughly 14–15 months; the modules are the same</td>
+</tr>
+<tr>
+<td><strong>Prerequisites</strong></td>
+<td>Basic computer use. Some programming in any language (Python is ideal) helps from Module 3 on; Module 1 includes a refresher list if you've never programmed</td>
+</tr>
+<tr>
+<td><strong>Cost</strong></td>
+<td>Free. Optional extras: Petzold's <em>Code</em>, the CS:APP textbook, the Turing Complete game</td>
+</tr>
+<tr>
+<td><strong>Computer</strong></td>
+<td>Any Windows (with WSL), Linux or Intel Mac machine. Apple Silicon Macs: see the note in Module 5</td>
+</tr>
+<tr>
+<td><strong>You finish able to</strong></td>
+<td>Read any small program's machine code, write assembly for two real CPUs, explain exactly how C becomes bytes, reverse-engineer binaries in Ghidra, reason about CPU performance, and build an emulator or assembler yourself</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>The modules</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Module</th>
+<th>Level</th>
+<th>Weeks (full-time)</th>
+<th>Main resources</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="#module-01">Bits, bytes and the toy CPU</a></td>
+<td>Beginner</td>
+<td>1</td>
+<td><code>index.html</code>, Crash Course CS, <em>Code</em></td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="#module-02">From logic gates to a CPU</a></td>
+<td>Beginner</td>
+<td>2–3</td>
+<td>Nand2Tetris projects 1–3, Ben Eater</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="#module-03">Machine language and your first assembler</a></td>
+<td>Beginner → Intermediate</td>
+<td>4–5</td>
+<td>Nand2Tetris projects 4–6</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="#module-04">RISC-V assembly</a></td>
+<td>Intermediate</td>
+<td>6–7</td>
+<td>Ripes, RARS, the RISC-V spec</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="#module-05">x86-64 assembly on a real computer</a></td>
+<td>Intermediate</td>
+<td>8–10</td>
+<td>OST2 Architecture 1001, NASM, GDB</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="#module-06">How C becomes machine code</a></td>
+<td>Intermediate → Advanced</td>
+<td>11–12</td>
+<td>CS:APP ch. 3 &amp; 7, Compiler Explorer, Bomb Lab</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="#module-07">Reverse engineering and security</a></td>
+<td>Advanced</td>
+<td>13–14</td>
+<td>Ghidra, CS:APP Attack Lab, OST2</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="#module-08">Performance and microarchitecture</a></td>
+<td>Advanced</td>
+<td>15</td>
+<td>MIT 6.004, Agner Fog, uops.info</td>
+</tr>
+<tr>
+<td>9</td>
+<td><a href="#module-09">Capstone project</a></td>
+<td>Expert</td>
+<td>16–18</td>
+<td>Your choice: emulator, assembler, compiler or hardware</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every module has the same parts: <strong>goals</strong>, short <strong>lessons</strong>, <strong>study</strong> assignments, <strong>labs</strong> with answers, a <strong>project</strong>, a <strong>quiz</strong>, and a <strong>checkpoint</strong>. Only move on once you can do everything on the checkpoint list.</p>
+<hr />
+<h2>A full-time day</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Time</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>9:00–9:15</td>
+<td>Re-read yesterday's notes. Write today's one goal at the top of your log</td>
+</tr>
+<tr>
+<td>9:15–12:00</td>
+<td><strong>Study</strong>: the module's reading and videos. Take notes by hand or in a file</td>
+</tr>
+<tr>
+<td>12:00–13:00</td>
+<td>Break</td>
+</tr>
+<tr>
+<td>13:00–16:30</td>
+<td><strong>Labs</strong>: exercises and the module project. Type every program yourself; don't paste</td>
+</tr>
+<tr>
+<td>16:30–17:00</td>
+<td><strong>Log</strong>: what you learned, what confused you, one question for tomorrow</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Fridays:</strong> the module quiz in the morning (closed book, then check answers), a catch-up afternoon, and an hour explaining one topic out loud or in writing as if teaching it. Explaining exposes gaps faster than anything else.</p>
+<p><strong>Part-time version:</strong> 2 weeknight sessions of 1.5 hours (study) plus one 5–6 hour weekend session (labs). Do each module's quiz before moving on.</p>
+<hr />
+<h2>Setup (do this on day 1)</h2>
+<ol>
+<li>Clone this repository and open <code>index.html</code> in a browser.</li>
+<li>
+<p>Install the tools for your system, following <a href="https://github.com/Alameen101/machinelanguage/blob/main/LEARNING-PATH.md#setup-by-operating-system" target="_blank" rel="noopener"><code>../LEARNING-PATH.md#setup-by-operating-system</code></a>. On Linux or WSL:</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>apt<span class="w"> </span>update<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>build-essential<span class="w"> </span>nasm<span class="w"> </span>gdb<span class="w"> </span>binutils<span class="w"> </span>xxd<span class="w"> </span>python3
+</code></pre></div>
+</li>
+<li>
+<p>Optional, for testing your RISC-V code on a real toolchain (Module 4):</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>gcc-riscv64-linux-gnu<span class="w"> </span>qemu-user
+</code></pre></div>
+</li>
+<li>
+<p>Check that everything works by running the course's own tests:</p>
+<div class="highlight"><pre><span></span><code>bash<span class="w"> </span>course/tests/run_all.sh
+</code></pre></div>
+<p>You should see <code>ALL PASSED</code>.</p>
+</li>
+<li>
+<p>Create a <code>notes/</code> folder (or a private repo) for your daily logs and your own solutions.</p>
+</li>
+</ol>
+<hr />
+<h2>What's in this folder</h2>
+<div class="highlight"><pre><span></span><code>course/
+  README.md                 this page
+  START-HERE.md             step-by-step instructions and the 18-week calendar
+  module-01 … module-09     the lessons
+  tools/toycpu.py           the toy CPU from index.html, on the command line
+  solutions/m01/            toy CPU programs (Module 1)
+  solutions/m03/            toy CPU assembler and example (Module 3)
+  solutions/m04/            RISC-V solutions + disassembler test vectors (Module 4)
+  solutions/m05/            x86-64 solutions and projects (Module 5)
+  solutions/m08/            performance experiments (Module 8)
+  capstone/rv32-tests/      test programs for the emulator capstone (Module 9)
+  tests/run_all.sh          builds and checks every solution and the website (19 checks)
+  tests/harness.c           C test program used for Modules 4 and 5
+  tools/build_site.py       rebuilds ../course.html from these Markdown files
+</code></pre></div>
+<p><strong>About solutions:</strong> try every exercise yourself first, for at least 30 minutes, before opening a solution. No solutions are given for Nand2Tetris projects, because the course authors ask people not to publish them. Their own forums are the place to get unstuck.</p>
+<hr />
+<h2>How to know you've become an expert</h2>
+<p>Eighteen weeks will make you strong and independent. Real expertise comes from doing it repeatedly afterwards. By the end you should be able to:</p>
+<ul>
+<li class="task"><label><input type="checkbox" data-k="overview-1"> <span>Hand-decode an instruction in the toy CPU, in Hack, in RISC-V and in x86-64</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="overview-2"> <span>Write a recursive function in RISC-V and in x86-64 that follows the calling convention</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="overview-3"> <span>Predict roughly what assembly a C function compiles to at <code>-O0</code> and <code>-O2</code>, and explain the differences</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="overview-4"> <span>Explain what the linker and loader do to turn <code>.o</code> files into a running process</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="overview-5"> <span>Defuse all phases of the CS:APP Bomb Lab</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="overview-6"> <span>Find and explain a buffer overflow in a binary you didn't write</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="overview-7"> <span>Explain why one loop runs faster than an equivalent one, using caches, branch prediction or dependency chains</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="overview-8"> <span>Finish a capstone that runs real programs</span></label></li>
+</ul>
+<p><a href="#module-09">Module 9</a> ends with a list of where to go next.</p></article>
+<article id="p-module-01" hidden><h1>Module 1: Bits, bytes and the toy CPU</h1>
+<p><strong>Level:</strong> Beginner · <strong>Full-time:</strong> week 1 (about 35 h) · <strong>Part-time:</strong> about 3 weeks</p>
+<h2>Goals</h2>
+<p>By the end of this module you can:</p>
+<ul>
+<li>Convert between binary, decimal and hexadecimal in your head for any byte</li>
+<li>Explain how negative numbers are stored (two's complement) and what overflow is</li>
+<li>Explain how text is stored as numbers (ASCII, UTF-8)</li>
+<li>Describe the fetch–decode–execute cycle and the job of PC, IR and an accumulator</li>
+<li>Write, run and debug machine-code programs for the toy CPU by hand</li>
+</ul>
+<hr />
+<h2>Lessons</h2>
+<h3>1.1 Bits and bytes</h3>
+<p>A <strong>bit</strong> is one 0 or 1: a wire at low or high voltage, a capacitor empty or charged. A <strong>byte</strong> is 8 bits and can hold 2⁸ = 256 different patterns, 0 to 255.</p>
+<p>Each bit position is worth double the one on its right:</p>
+<div class="highlight"><pre><span></span><code>bit:     7    6    5    4    3    2    1    0
+worth: 128   64   32   16    8    4    2    1
+</code></pre></div>
+<p><code>1011 0110</code> = 128 + 32 + 16 + 4 + 2 = <strong>182</strong>.</p>
+<p>To go the other way (decimal → binary), subtract the largest value that fits, again and again. For 200: 200 − 128 = 72, 72 − 64 = 8, 8 − 8 = 0, so the bits for 128, 64 and 8 are 1: <code>1100 1000</code>.</p>
+<p>Bigger units: 2 bytes = 16 bits, 4 bytes = 32 bits ("a word" on many CPUs), 8 bytes = 64 bits. A "64-bit CPU" works on 64-bit numbers and addresses.</p>
+<h3>1.2 Hexadecimal</h3>
+<p>Binary is long, so programmers write it in <strong>hex</strong> (base 16). Digits go 0–9 then A–F (10–15). Each hex digit is exactly 4 bits, so a byte is always 2 hex digits:</p>
+<div class="highlight"><pre><span></span><code>1011 0110
+   B    6   -&gt;  0xB6  (= 11×16 + 6 = 182)
+</code></pre></div>
+<p><code>0x</code> in front means "this is hex". Learn the 16 four-bit patterns by heart this week. It pays off for the rest of the course.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Hex</th>
+<th>Bits</th>
+<th>Hex</th>
+<th>Bits</th>
+<th>Hex</th>
+<th>Bits</th>
+<th>Hex</th>
+<th>Bits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0000</td>
+<td>4</td>
+<td>0100</td>
+<td>8</td>
+<td>1000</td>
+<td>C</td>
+<td>1100</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0001</td>
+<td>5</td>
+<td>0101</td>
+<td>9</td>
+<td>1001</td>
+<td>D</td>
+<td>1101</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0010</td>
+<td>6</td>
+<td>0110</td>
+<td>A</td>
+<td>1010</td>
+<td>E</td>
+<td>1110</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0011</td>
+<td>7</td>
+<td>0111</td>
+<td>B</td>
+<td>1011</td>
+<td>F</td>
+<td>1111</td>
+</tr>
+</tbody>
+</table></div>
+<h3>1.3 Negative numbers: two's complement</h3>
+<p>The CPU has no minus sign. Almost every CPU uses <strong>two's complement</strong>: the top bit counts as negative. In a byte, bit 7 is worth <strong>−128</strong> instead of +128.</p>
+<ul>
+<li><code>0111 1111</code> = 127 (the largest positive byte)</li>
+<li><code>1000 0000</code> = −128</li>
+<li><code>1111 1111</code> = −128 + 127 = <strong>−1</strong></li>
+</ul>
+<p>To negate a number, flip every bit and add 1. 5 = <code>0000 0101</code> → flip → <code>1111 1010</code> → +1 → <code>1111 1011</code> = −5 (0xFB).</p>
+<p>Why use it? Because the <em>same adder circuit</em> works for signed and unsigned numbers. <code>1111 1111</code> + <code>0000 0001</code> = <code>0000 0000</code> (the carry falls off the end). Read as unsigned that's 255 + 1 = 0, a wrap. Read as signed it's −1 + 1 = 0, which is correct. <strong>The bits don't know whether they're signed. Only the instructions you choose decide how to read them.</strong> This idea comes back again and again: bytes mean whatever the instruction treats them as.</p>
+<p><strong>Overflow</strong> happens when a result doesn't fit. 100 + 100 = 200 fits in an unsigned byte, but as a signed byte <code>1100 1000</code> means −56. CPUs keep <strong>flags</strong> (carry, overflow, zero, sign) so programs can detect this.</p>
+<h3>1.4 Text is numbers too</h3>
+<p><strong>ASCII</strong> gives each character a number: <code>'A'</code> = 65 = 0x41, <code>'a'</code> = 0x61, <code>'0'</code> = 0x30, space = 0x20, newline = 10. The string <code>"Hi"</code> in memory is the bytes <code>48 69</code>, usually followed by a <code>00</code> byte marking the end (a "C string"). <strong>UTF-8</strong> extends this: ASCII characters stay 1 byte, and other characters (é, ع, 中, emoji) take 2–4 bytes.</p>
+<p>To see it for yourself, on Linux or WSL run:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">echo</span><span class="w"> </span><span class="s2">"Hi"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>xxd
+</code></pre></div>
+<h3>1.5 Byte order (endianness)</h3>
+<p>A 4-byte number like <code>0x12345678</code> has to go into 4 memory addresses. <strong>Little-endian</strong> CPUs (x86, and RISC-V and ARM in practice) store the <em>lowest</em> byte first: <code>78 56 34 12</code>. Big-endian stores <code>12 34 56 78</code>. This is why <code>mov eax, 5</code> appears as <code>B8 05 00 00 00</code> on the explainer page.</p>
+<h3>1.6 The stored-program computer</h3>
+<p>Memory is a long row of numbered boxes (addresses), each holding one byte. The CPU has a few tiny, very fast storage slots called <strong>registers</strong>. In the toy CPU:</p>
+<ul>
+<li><strong>PC</strong> (program counter) holds the address of the next instruction</li>
+<li><strong>IR</strong> (instruction register) holds the instruction being worked on</li>
+<li><strong>A</strong> (accumulator) holds the number being worked on</li>
+</ul>
+<p>Forever: <strong>fetch</strong> <code>mem[PC]</code> into IR and add 1 to PC → <strong>decode</strong> IR's bits → <strong>execute</strong>. A jump instruction just writes a new value into PC.</p>
+<p>Program and data share the same memory, and the CPU can't tell them apart. If PC lands on your data, the data runs as instructions.</p>
+<hr />
+<h2>Study</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Do</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Work through all of <a href="index.html"><code>index.html</code></a>, including the "Things to try" section</td>
+<td>3 h</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/playlist?list=PL8dPuuaLjXtNlUrzyH5r6jN9ulIgZBpdo" target="_blank" rel="noopener">Crash Course Computer Science</a>, episodes 1–12 (about 10 min each)</td>
+<td>3 h</td>
+</tr>
+<tr>
+<td>Petzold, <em>Code</em> (2nd ed.), chapters 1–13 if you have the book. Otherwise rewatch episodes 4–8</td>
+<td>8 h</td>
+</tr>
+<tr>
+<td>Read <a href="https://github.com/Alameen101/machinelanguage/blob/main/course/tools/toycpu.py" target="_blank" rel="noopener"><code>tools/toycpu.py</code></a>. Even if you can't program yet, find where each instruction is executed</td>
+<td>1 h</td>
+</tr>
+<tr>
+<td><strong>No programming experience?</strong> Do the first 10 lessons of any free Python tutorial this week (for example the official tutorial at docs.python.org). You'll need it in Module 3</td>
+<td>6 h</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>Labs</h2>
+<p>Do these on paper first, then check them. Answers are at the end of the module.</p>
+<p><strong>1.1 Binary → decimal:</strong> <code>0000 1010</code>, <code>0010 0000</code>, <code>1111 0000</code>, <code>1010 1010</code>, <code>1111 1111</code></p>
+<p><strong>1.2 Decimal → binary and hex:</strong> 7, 16, 100, 128, 250</p>
+<p><strong>1.3 Two's complement (8-bit):</strong> write −1, −2, −16 and −128 in binary. What signed value is <code>0xF6</code>?</p>
+<p><strong>1.4 ASCII:</strong> decode <code>4D 4C 21</code>. Encode <code>"ok"</code> in hex.</p>
+<p><strong>1.5 Decode toy CPU bytes:</strong> <code>0010 1101</code>, <code>0111 0000</code>, <code>1110 0000</code>, <code>0101 1111</code>, <code>1010 0011</code></p>
+<p>For 1.6–1.10, write the program, then test it in <code>index.html</code> (choose "Empty memory" and click the bits) or on the command line:</p>
+<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>course/tools/toycpu.py<span class="w"> </span>my_program.txt<span class="w"> </span>--trace
+</code></pre></div>
+<p><strong>1.6</strong> Output the number 9, then halt. (Hint: LDI.)</p>
+<p><strong>1.7</strong> Output double the number stored at address 15. Store 10 there; the output should be 20.</p>
+<p><strong>1.8</strong> Output 1 2 3 4 5, then halt.</p>
+<p><strong>1.9</strong> Swap the bytes at addresses 14 and 15 (store 7 and 9 there), then output both. Expected output: <code>9 7</code>.</p>
+<p><strong>1.10 Bug hunt.</strong> <a href="https://github.com/Alameen101/machinelanguage/blob/main/course/solutions/m01/ex5-bug-broken.txt" target="_blank" rel="noopener"><code>solutions/m01/ex5-bug-broken.txt</code></a> is meant to output <code>3 2 1 0</code> and stop, but it never ends. Run it with <code>--trace</code>, find the single wrong byte, and fix it. Then explain why the output goes <code>3 2 1 255 254 …</code>.</p>
+<p>Solutions: <a href="https://github.com/Alameen101/machinelanguage/tree/main/course/solutions/m01" target="_blank" rel="noopener"><code>solutions/m01/</code></a></p>
+<hr />
+<h2>Project: two programs from scratch</h2>
+<p><strong>A.</strong> Output <code>10 8 6 4 2 0</code>, then halt.
+<strong>B.</strong> Compute 1 + 2 + 3 + 4 + 5 with a loop (not by storing 15!) and output the result.</p>
+<p>Each must fit in the 16 bytes. Then write one paragraph for each explaining how its loop ends. Solutions: <a href="https://github.com/Alameen101/machinelanguage/blob/main/course/solutions/m01/project-a-evens.txt" target="_blank" rel="noopener"><code>project-a-evens.txt</code></a>, <a href="https://github.com/Alameen101/machinelanguage/blob/main/course/solutions/m01/project-b-sum.txt" target="_blank" rel="noopener"><code>project-b-sum.txt</code></a>.</p>
+<p><strong>Stretch:</strong> the toy CPU has no multiply, no "jump if not zero" and no compare instruction. Which programs became awkward because of that? Write down the one instruction you'd add first, and its encoding.</p>
+<hr />
+<h2>Quiz</h2>
+<ol>
+<li>How many different values can 12 bits hold?</li>
+<li>Why is hex more convenient than decimal for writing machine code?</li>
+<li>What is <code>0x40</code> in decimal, and what does it mean as a toy CPU instruction?</li>
+<li>A CPU adds <code>1111 1110</code> and <code>0000 0011</code>. What are the 8-bit result, the unsigned reading and the signed reading?</li>
+<li>After the toy CPU fetches from address 15, what is PC?</li>
+<li>What does a jump instruction actually change?</li>
+<li>Why can't the CPU tell code from data?</li>
+<li>In little-endian memory, what bytes store the 16-bit number <code>0xBEEF</code>?</li>
+</ol>
+<hr />
+<details>
+<summary><strong>Answers</strong> (try first!)</summary>
+<p><strong>Labs</strong></p>
+<ul>
+<li>1.1: 10, 32, 240, 170, 255</li>
+<li>1.2: 7 = <code>0000 0111</code> = 0x07 · 16 = <code>0001 0000</code> = 0x10 · 100 = <code>0110 0100</code> = 0x64 · 128 = <code>1000 0000</code> = 0x80 · 250 = <code>1111 1010</code> = 0xFA</li>
+<li>1.3: −1 = <code>1111 1111</code> · −2 = <code>1111 1110</code> · −16 = <code>1111 0000</code> · −128 = <code>1000 0000</code> · <code>0xF6</code> = <code>1111 0110</code> = −10</li>
+<li>1.4: <code>4D 4C 21</code> = "ML!" · "ok" = <code>6F 6B</code></li>
+<li>1.5: ADD 13 · JZ 0 · OUT · LDI 15 · opcode 1010 is unused, so it acts as NOP</li>
+<li>1.10: address 3 holds <code>JZ 2</code>, which jumps back to the SUB when A reaches 0. That skips printing 0, wraps A to 255, and the loop goes round again. Change it to <code>0111 0101</code> (JZ 5).</li>
+</ul>
+<p><strong>Quiz</strong></p>
+<ol>
+<li>2¹² = 4096</li>
+<li>Each hex digit is exactly 4 bits, so you can convert in your head and the opcode/operand split stays visible</li>
+<li>64; <code>0100 0000</code> = STA 0 (store A into address 0, which overwrites the program's first instruction!)</li>
+<li><code>0000 0001</code>; unsigned 254 + 3 = 257, which wraps to 1; signed −2 + 3 = 1, which is correct</li>
+<li>0: PC wraps around (4-bit addresses, so 15 + 1 = 16 = <code>1 0000</code>, and only the low 4 bits are kept)</li>
+<li>Only PC. The next fetch then happens at the new address</li>
+<li>Both are just bytes in the same memory. Only where PC points decides what gets executed</li>
+<li><code>EF BE</code></li>
+</ol>
+</details>
+<hr />
+<h2>Checkpoint: move on when you can…</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-k="module-01-1"> <span>Convert any byte between binary, hex and decimal in under 30 seconds</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="module-01-2"> <span>Negate a number in two's complement and explain overflow</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="module-01-3"> <span>Write a looping toy CPU program from a blank memory without looking anything up</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="module-01-4"> <span>Explain fetch–decode–execute to a friend in two minutes</span></label></li>
+</ul>
+<p><strong>Next:</strong> <a href="#module-02">Module 2: From logic gates to a CPU</a></p></article>
+<article id="p-module-02" hidden><h1>Module 2: From logic gates to a CPU</h1>
+<p><strong>Level:</strong> Beginner · <strong>Full-time:</strong> weeks 2–3 (about 70 h) · <strong>Part-time:</strong> about 7 weeks</p>
+<h2>Goals</h2>
+<p>By the end of this module you can:</p>
+<ul>
+<li>Explain how transistors make logic gates, and why NAND alone can build everything</li>
+<li>Design adders, multiplexers and an ALU from gates</li>
+<li>Explain how a flip-flop remembers a bit, and how registers and RAM are built from them</li>
+<li>Describe how a clock and a control unit make the CPU step through instructions</li>
+<li>Have built, in a simulator, every chip of Nand2Tetris projects 1–3</li>
+</ul>
+<hr />
+<h2>Lessons</h2>
+<h3>2.1 Transistors are switches</h3>
+<p>A transistor is a switch controlled by a voltage: a 1 on its control input lets current through, a 0 blocks it. Wire a few together and you get <strong>logic gates</strong>. A modern CPU has billions of transistors, but each one does only this.</p>
+<h3>2.2 Logic gates</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Output is 1 when…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NOT</td>
+<td>the input is 0</td>
+</tr>
+<tr>
+<td>AND</td>
+<td>both inputs are 1</td>
+</tr>
+<tr>
+<td>OR</td>
+<td>at least one input is 1</td>
+</tr>
+<tr>
+<td>XOR</td>
+<td>the inputs differ</td>
+</tr>
+<tr>
+<td>NAND</td>
+<td>NOT AND: anything except both 1</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>NAND is universal:</strong> every other gate can be built from NANDs alone. NOT a = NAND(a, a). AND = NOT(NAND). This is why Nand2Tetris starts with nothing but NAND.</p>
+<h3>2.3 Combinational logic: circuits that compute</h3>
+<p>Outputs depend only on the current inputs.</p>
+<ul>
+<li><strong>Half adder:</strong> adds two bits. sum = a XOR b, carry = a AND b.</li>
+<li><strong>Full adder:</strong> adds two bits plus a carry-in. sum = a XOR b XOR c_in; c_out = (a AND b) OR (c_in AND (a XOR b)).</li>
+<li><strong>Ripple-carry adder:</strong> chain 8 full adders, each passing its carry to the next, and you've built 8-bit addition. This is the circuit behind the toy CPU's ADD.</li>
+<li><strong>Multiplexer (mux):</strong> a selector. <code>sel</code> chooses which input reaches the output. The CPU's datapath is full of muxes: "should A get the value from memory, or from the adder?"</li>
+<li><strong>ALU (arithmetic logic unit):</strong> an adder plus gates for AND/OR/NOT and some muxes. The control bits choose the operation. <strong>These control bits are where machine code meets hardware.</strong> The opcode bits of an instruction end up, more or less directly, as ALU and mux control signals.</li>
+</ul>
+<h3>2.4 Sequential logic: circuits that remember</h3>
+<p>A <strong>flip-flop</strong> feeds its output back into its input so it holds a bit. With a <strong>clock</strong> (a signal flipping 0/1 millions to billions of times a second), the flip-flop updates only on the clock's tick, so the whole chip moves forward in lockstep.</p>
+<ul>
+<li><strong>Register:</strong> 8, 32 or 64 flip-flops side by side with a shared "load" signal.</li>
+<li><strong>RAM:</strong> many registers plus an <strong>address decoder</strong> that switches on exactly one of them for a given address.</li>
+<li><strong>Program counter:</strong> a register that adds 1 on every instruction, unless a jump loads a new value into it.</li>
+</ul>
+<h3>2.5 The control unit</h3>
+<p>The control unit looks at the instruction's opcode bits and the current phase (fetch/decode/execute). It switches on the right control lines: "memory out, IR in", then "IR address out, memory out, A in", and so on. In Ben Eater's breadboard computer you can watch these control lines light up as LEDs, one step at a time.</p>
+<p><strong>The big picture:</strong> an instruction is a set of bits that, through the control unit, sets which wires connect to which. Machine code is a list of wiring instructions, applied one per tick.</p>
+<hr />
+<h2>Study</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Do</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nand2Tetris: watch the Unit 0 and Unit 1 lectures, read the <a href="https://www.nand2tetris.org/course" target="_blank" rel="noopener">book chapter 1</a>, and do <strong>Project 1</strong> (Boolean logic: 15 chips, from Not to Mux8Way16)</td>
+<td>16 h</td>
+</tr>
+<tr>
+<td>Nand2Tetris <strong>Project 2</strong> (Boolean arithmetic: HalfAdder, FullAdder, Add16, Inc16, the ALU)</td>
+<td>14 h</td>
+</tr>
+<tr>
+<td>Nand2Tetris <strong>Project 3</strong> (Memory: Bit, Register, RAM8 → RAM16K, PC)</td>
+<td>16 h</td>
+</tr>
+<tr>
+<td><a href="https://eater.net/8bit" target="_blank" rel="noopener">Ben Eater, 8-bit computer series</a>: watch the clock module, registers, ALU, RAM, program counter and control logic videos</td>
+<td>10 h</td>
+</tr>
+<tr>
+<td>Crash Course CS episodes 3–9 again: they'll make much more sense now</td>
+<td>2 h</td>
+</tr>
+<tr>
+<td>Optional: <a href="https://store.steampowered.com/app/1444480/Turing_Complete" target="_blank" rel="noopener">Turing Complete</a> (paid game), the levels up to "Arithmetic and Memory"</td>
+<td>any</td>
+</tr>
+</tbody>
+</table></div>
+<p>Download the Nand2Tetris software suite from the <a href="https://www.nand2tetris.org/software" target="_blank" rel="noopener">official site</a>. It includes the Hardware Simulator you'll use for all three projects. There's also an online IDE linked from the site.</p>
+<hr />
+<h2>Labs (on paper)</h2>
+<p><strong>2.1</strong> Write the truth table for XOR, and for a 2-input mux (inputs a, b, sel).</p>
+<p><strong>2.2</strong> Build XOR using only 4 NAND gates. Draw it.</p>
+<p><strong>2.3</strong> Write the truth table for a full adder (inputs a, b, c_in; outputs sum, c_out). Check that it matches the formulas in lesson 2.3.</p>
+<p><strong>2.4</strong> Trace a 4-bit ripple-carry adder adding <code>0101</code> + <code>0011</code>. Write down the carry coming out of each bit position.</p>
+<p><strong>2.5</strong> A 3-bit address decoder has 8 outputs. Which output is on for address <code>110</code>? How many outputs would a 16-bit address decoder have?</p>
+<p><strong>2.6</strong> For the toy CPU instruction <code>ADD 15</code>, list in order the control steps you think happen in the execute phase. Use terms like "IR operand → memory address", "memory out → ALU input B", "ALU out → A".</p>
+<hr />
+<h2>Project: Nand2Tetris Projects 1–3</h2>
+<p>Build every chip in projects 1–3 and make every test script pass in the Hardware Simulator. Rules:</p>
+<ul>
+<li>Use only chips you've already built (that's the point).</li>
+<li>Commit your <code>.hdl</code> files to a <strong>private</strong> repository. The course asks that solutions not be published.</li>
+<li>Keep a list of every chip that took over an hour, and why. You'll learn a lot from this list later.</li>
+</ul>
+<hr />
+<h2>Quiz</h2>
+<ol>
+<li>Build NOT and AND from NAND only.</li>
+<li>What makes sequential logic different from combinational logic?</li>
+<li>Why does a CPU need a clock?</li>
+<li>What is a multiplexer used for in a CPU?</li>
+<li>How many full adders are in a 64-bit ripple-carry adder? What's the downside of making it this way?</li>
+<li>In one sentence, how do the bits of an instruction "become" an action?</li>
+</ol>
+<details>
+<summary><strong>Answers</strong></summary>
+<p><strong>Labs</strong></p>
+<ul>
+<li>2.2: n = NAND(a, b); XOR = NAND(NAND(a, n), NAND(b, n))</li>
+<li>2.4: bit 0: 1+1 = 0 carry 1 · bit 1: 0+1+1 = 0 carry 1 · bit 2: 1+0+1 = 0 carry 1 · bit 3: 0+0+1 = 1 carry 0 → <code>1000</code> = 8 ✓</li>
+<li>2.5: output 6 · 2¹⁶ = 65,536 outputs (real RAM chips decode rows and columns separately to avoid this)</li>
+<li>2.6 (one reasonable answer): IR operand → memory address · memory out → ALU input B · A → ALU input A · ALU set to "add" · ALU out → A</li>
+</ul>
+<p><strong>Quiz</strong></p>
+<ol>
+<li>NOT a = NAND(a, a); AND(a, b) = NOT(NAND(a, b)) = NAND(NAND(a, b), NAND(a, b))</li>
+<li>Its output depends on what it stored before (it has memory), not only on the current inputs</li>
+<li>So every flip-flop updates at the same moment, after the combinational logic has settled. Without it, half-finished results could be stored</li>
+<li>To choose which of several values flows somewhere, for example ALU input from a register or from memory</li>
+<li>64; the carry must ripple through all 64 in sequence, which is slow. Real CPUs use carry-lookahead and similar tricks</li>
+<li>The opcode bits drive the control unit, which switches on the control lines that route data through the ALU, registers and memory</li>
+</ol>
+</details>
+<hr />
+<h2>Checkpoint</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-k="module-02-1"> <span>All Nand2Tetris project 1–3 tests pass</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="module-02-2"> <span>You can draw a full adder and a 1-bit register from memory</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="module-02-3"> <span>You can explain what happens on one clock tick inside a register</span></label></li>
+</ul>
+<p><strong>Next:</strong> <a href="#module-03">Module 3: Machine language and your first assembler</a></p></article>
+<article id="p-module-03" hidden><h1>Module 3: Machine language and your first assembler</h1>
+<p><strong>Level:</strong> Beginner → Intermediate · <strong>Full-time:</strong> weeks 4–5 (about 70 h) · <strong>Part-time:</strong> about 7 weeks</p>
+<h2>Goals</h2>
+<p>By the end of this module you can:</p>
+<ul>
+<li>Read and write Hack machine language (Nand2Tetris's 16-bit computer) in binary and in assembly</li>
+<li>Explain how a CPU's design decides its instruction format</li>
+<li>Build a complete computer (CPU + memory) from the chips you made in Module 2</li>
+<li>Write a <strong>two-pass assembler</strong> with labels, for Hack and for the toy CPU</li>
+</ul>
+<hr />
+<h2>Lessons</h2>
+<h3>3.1 An instruction set is a contract</h3>
+<p>The <strong>instruction set architecture (ISA)</strong> is the agreement between hardware and software: which bit patterns mean which operations. Software only needs to know the ISA; the hardware can be built in many ways as long as it keeps that agreement. That's how Intel and AMD build very different chips that run the same programs.</p>
+<h3>3.2 Hack's two instruction types</h3>
+<p>Hack instructions are 16 bits. Hack has two registers, <strong>A</strong> and <strong>D</strong>, and <strong>M</strong> means "the memory word at address A".</p>
+<p><strong>A-instruction:</strong> <code>0vvv vvvv vvvv vvvv</code> puts a 15-bit number into A. In assembly: <code>@value</code>.</p>
+<div class="highlight"><pre><span></span><code>@2        0000 0000 0000 0010
+</code></pre></div>
+<p><strong>C-instruction:</strong> <code>111a cccc ccdd djjj</code> computes something, optionally stores it, and optionally jumps.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a</code> + <code>cccccc</code> (comp)</td>
+<td>What the ALU computes. These 6 bits go straight to the ALU you built in Project 2, and <code>a</code> picks A or M as its second input</td>
+</tr>
+<tr>
+<td><code>ddd</code> (dest)</td>
+<td>Where to store the result: A, D, M, in any combination</td>
+</tr>
+<tr>
+<td><code>jjj</code> (jump)</td>
+<td>Jump to the address in A if the result is &lt; 0, = 0, &gt; 0, in any combination (<code>111</code> = always)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="highlight"><pre><span></span><code>D=M       111 1 110000 010 000   comp M (a=1), dest D, no jump
+D=D+M     111 1 000010 010 000
+M=D       111 0 001100 001 000
+D;JGT     111 0 001100 000 001   jump if D &gt; 0
+0;JMP     111 0 101010 000 111   always jump
+</code></pre></div>
+<p>Look at how the comp bits are <em>literally</em> the ALU's control pins from Project 2. This is lesson 2.5 made concrete: machine code bits are control signals.</p>
+<p>A complete program that adds RAM[0] and RAM[1] into RAM[2]:</p>
+<div class="highlight"><pre><span></span><code>@0       // A = 0
+D=M      // D = RAM[0]
+@1
+D=D+M    // D = D + RAM[1]
+@2
+M=D      // RAM[2] = D
+(END)
+@END
+0;JMP    // loop forever: Hack has no "halt"
+</code></pre></div>
+<h3>3.3 Labels and symbols</h3>
+<p>Writing <code>@17</code> for a jump target is fragile: insert one instruction and every address shifts. Assembly languages let you name addresses with <strong>labels</strong>, like <code>(END)</code> above. Programs also name variables (<code>@sum</code>), and the assembler gives each new name the next free RAM address.</p>
+<h3>3.4 How an assembler works: two passes</h3>
+<p>A label can be used before it's defined (jumping forward), so an assembler reads the source twice:</p>
+<ol>
+<li><strong>Pass 1:</strong> walk the lines counting addresses. When you see a label, record <code>name → current address</code> in a <strong>symbol table</strong>. Emit nothing.</li>
+<li><strong>Pass 2:</strong> walk again. Look up each symbol in the table and turn each instruction into bits using lookup tables for comp, dest and jump.</li>
+</ol>
+<p>Every real assembler (NASM, GNU <code>as</code>) still works on this idea, with more instruction formats and more directives.</p>
+<h3>3.5 The CPU you'll build</h3>
+<p>In Project 5 you'll wire your ALU, registers, PC and some muxes into the Hack CPU. Then you'll add memory (RAM + screen + keyboard) to make a complete computer that runs your machine code. When your <code>Pong</code> or <code>Fill</code> program runs on hardware you built from NAND gates, the whole stack from Module 2 to here is yours.</p>
+<hr />
+<h2>Study</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Do</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nand2Tetris Unit 4 lectures + book chapter 4, then <strong>Project 4</strong>: <code>Mult.asm</code> and <code>Fill.asm</code> in Hack assembly. Run them in the CPU Emulator</td>
+<td>16 h</td>
+</tr>
+<tr>
+<td>Nand2Tetris Unit 5 + chapter 5, then <strong>Project 5</strong>: Memory, CPU, Computer</td>
+<td>20 h</td>
+</tr>
+<tr>
+<td>Nand2Tetris Unit 6 + chapter 6, then <strong>Project 6</strong>: the Hack assembler, written in Python (or any language)</td>
+<td>20 h</td>
+</tr>
+<tr>
+<td>Read <a href="https://github.com/Alameen101/machinelanguage/blob/main/course/solutions/m03/toyasm.py" target="_blank" rel="noopener"><code>solutions/m03/toyasm.py</code></a> <em>after</em> finishing Project 6, and compare it with your design</td>
+<td>2 h</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>Labs</h2>
+<p><strong>3.1</strong> Translate to binary by hand: <code>@100</code>, <code>D=A</code>, <code>M=M+1</code>, <code>D;JEQ</code>. Check them with the Nand2Tetris Assembler tool.</p>
+<p><strong>3.2</strong> Translate to assembly by hand: <code>0000 0000 0000 0111</code>, <code>1110 1100 0001 0000</code>, <code>1110 0011 0000 1000</code>.</p>
+<p><strong>3.3</strong> Why does Hack need <em>two</em> instructions (<code>@END</code>, <code>0;JMP</code>) to jump, while the toy CPU's <code>JMP 3</code> is one? What did the Hack designers gain from splitting it? (Think about how many bits are left for an address.)</p>
+<p><strong>3.4</strong> Write Hack assembly that computes RAM[2] = max(RAM[0], RAM[1]).</p>
+<p><strong>3.5</strong> Write the symbol table that pass 1 produces for the add program in lesson 3.2.</p>
+<p><strong>3.6 Build a toy CPU assembler.</strong> Write <code>toyasm.py</code>, which reads assembly like this:</p>
+<div class="highlight"><pre><span></span><code>loop:   LDA product
+        ADD x
+        ...
+        ORG 12
+x:      DB 3
+</code></pre></div>
+<p>and outputs the 16 bytes in the format <code>tools/toycpu.py</code> reads. Requirements: labels, <code>DB</code> for data, <code>ORG</code> to set the address, decimal/hex/binary numbers, and clear error messages with line numbers (unknown label, missing operand, operand out of range, program too big). Test it by assembling <a href="https://github.com/Alameen101/machinelanguage/blob/main/course/solutions/m03/multiply.asm" target="_blank" rel="noopener"><code>solutions/m03/multiply.asm</code></a> and running the result: it should output 12.</p>
+<p>Reference solution: <a href="https://github.com/Alameen101/machinelanguage/blob/main/course/solutions/m03/toyasm.py" target="_blank" rel="noopener"><code>solutions/m03/toyasm.py</code></a>. Its output is checked by <code>tests/run_all.sh</code>.</p>
+<p><strong>3.7 Disassembler.</strong> Write the opposite: a <code>toydis.py</code> that turns 16 bytes back into assembly. What can't it recover? (Hint: labels and the code/data boundary.)</p>
+<hr />
+<h2>Project</h2>
+<p>Finish Nand2Tetris Projects 4, 5 and 6 with every test passing, plus labs 3.6 and 3.7. Keep the Nand2Tetris solutions in a private repository.</p>
+<hr />
+<h2>Quiz</h2>
+<ol>
+<li>What is an ISA, and why does separating it from the hardware design matter?</li>
+<li>In Hack, what does M mean, and which register decides which memory word it is?</li>
+<li>Why does an assembler need two passes?</li>
+<li>What information is lost when a program is assembled, and so can't be fully recovered by a disassembler?</li>
+<li>Hack has no "halt" instruction. How do Hack programs stop?</li>
+</ol>
+<details>
+<summary><strong>Answers</strong></summary>
+<p><strong>Labs</strong></p>
+<ul>
+<li>3.1: <code>@100</code> = <code>0000 0000 0110 0100</code> · <code>D=A</code> = <code>1110 1100 0001 0000</code> · <code>M=M+1</code> = <code>1111 1101 1100 1000</code> · <code>D;JEQ</code> = <code>1110 0011 0000 0010</code></li>
+<li>3.2: <code>@7</code> · <code>D=A</code> · <code>M=D</code></li>
+<li>3.3: With one 16-bit word holding both the opcode and an address, the address would get far fewer bits. Splitting lets the A-instruction use 15 bits for a full address (32K words), and keeps the C-instruction's fields simple and fixed</li>
+<li>
+<p>3.4 (one solution):</p>
+<div class="highlight"><pre><span></span><code>@0
+D=M
+@1
+D=D-M      // D = RAM[0] - RAM[1]
+@FIRST
+D;JGT      // RAM[0] is bigger
+@1
+D=M
+@STORE
+0;JMP
+(FIRST)
+@0
+D=M
+(STORE)
+@2
+M=D
+(END)
+@END
+0;JMP
+</code></pre></div>
+</li>
+<li>
+<p>3.5: <code>END → 6</code> (plus Hack's built-in symbols such as R0–R15, SCREEN and KBD)</p>
+</li>
+<li>3.7: Label names, comments and the code/data boundary. A byte of data just looks like an instruction</li>
+</ul>
+<p><strong>Quiz</strong></p>
+<ol>
+<li>The ISA defines which bit patterns mean which operations. Because software depends only on it, different chips (and future chips) can run the same programs</li>
+<li>The RAM word at the address currently in A</li>
+<li>A label can be used before the line that defines it, so all addresses must be known before any instruction is encoded</li>
+<li>Names (labels, variables), comments, formatting, and which bytes are code versus data</li>
+<li>With an infinite loop at the end of the program</li>
+</ol>
+</details>
+<hr />
+<h2>Checkpoint</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-k="module-03-1"> <span>Nand2Tetris Projects 4–6 all pass</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="module-03-2"> <span>Your toy assembler passes the multiply test and gives line-numbered errors</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="module-03-3"> <span>You can hand-assemble any Hack instruction using only the comp/dest/jump tables</span></label></li>
+</ul>
+<p><strong>Next:</strong> <a href="#module-04">Module 4: RISC-V assembly</a></p></article>
+<article id="p-module-04" hidden><h1>Module 4: RISC-V assembly</h1>
+<p><strong>Level:</strong> Intermediate · <strong>Full-time:</strong> weeks 6–7 (about 70 h) · <strong>Part-time:</strong> about 7 weeks</p>
+<h2>Goals</h2>
+<p>By the end of this module you can:</p>
+<ul>
+<li>Write RISC-V programs with loops, arrays, strings and functions</li>
+<li>Follow the RISC-V calling convention, including saving registers on the stack for recursion</li>
+<li>Encode and decode RV32I instructions by hand in all six formats</li>
+<li>Write a program that decodes RISC-V machine code</li>
+</ul>
+<p>RISC-V is a real, open instruction set used in microcontrollers, phones and servers. It's small and regular, which makes it the best first "real" machine language before x86.</p>
+<hr />
+<h2>Lessons</h2>
+<h3>4.1 Registers</h3>
+<p>RISC-V has 32 integer registers, <code>x0</code>–<code>x31</code>, each 32 bits (RV32) or 64 bits (RV64). <code>x0</code> is wired to zero: reading it always gives 0, and writing to it does nothing. The <strong>ABI names</strong> say how each register is used by convention:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Register</th>
+<th>ABI name</th>
+<th>Use</th>
+<th>Saved by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>x0</td>
+<td>zero</td>
+<td>always 0</td>
+<td>—</td>
+</tr>
+<tr>
+<td>x1</td>
+<td>ra</td>
+<td>return address</td>
+<td>caller</td>
+</tr>
+<tr>
+<td>x2</td>
+<td>sp</td>
+<td>stack pointer</td>
+<td>callee</td>
+</tr>
+<tr>
+<td>x5–7, x28–31</td>
+<td>t0–t6</td>
+<td>temporaries</td>
+<td>caller (may be overwritten by any call)</td>
+</tr>
+<tr>
+<td>x8–9, x18–27</td>
+<td>s0–s11</td>
+<td>saved values</td>
+<td>callee (a function must restore them)</td>
+</tr>
+<tr>
+<td>x10–17</td>
+<td>a0–a7</td>
+<td>arguments; a0–a1 also return values</td>
+<td>caller</td>
+</tr>
+</tbody>
+</table></div>
+<h3>4.2 Load/store architecture</h3>
+<p>Arithmetic works only on registers. Memory is accessed only by loads and stores:</p>
+<div class="highlight"><pre><span></span><code><span class="nf">lw</span><span class="w">   </span><span class="no">t1</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">(</span><span class="no">a0</span><span class="p">)</span><span class="w">      </span><span class="c1"># t1 = the 4-byte word at address a0 + 8</span>
+<span class="nf">add</span><span class="w">  </span><span class="no">t1</span><span class="p">,</span><span class="w"> </span><span class="no">t1</span><span class="p">,</span><span class="w"> </span><span class="no">t2</span><span class="w">     </span><span class="c1"># registers only</span>
+<span class="nf">sw</span><span class="w">   </span><span class="no">t1</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">(</span><span class="no">a0</span><span class="p">)</span><span class="w">      </span><span class="c1"># store it back</span>
+</code></pre></div>
+<p><code>lb</code>/<code>lbu</code> load a byte (signed / unsigned), <code>lh</code>/<code>lhu</code> 2 bytes, <code>lw</code> 4 bytes, and <code>ld</code> 8 bytes on RV64.</p>
+<h3>4.3 Control flow</h3>
+<p>Branches compare two registers and jump: <code>beq</code>, <code>bne</code>, <code>blt</code>, <code>bge</code> (signed) and <code>bltu</code>, <code>bgeu</code> (unsigned). There are no flags like x86's. <code>jal</code> (jump and link) jumps and saves the return address in <code>ra</code>; <code>jalr</code> jumps to an address held in a register.</p>
+<p><strong>Pseudo-instructions</strong> are shorthands the assembler expands: <code>li t0, 5</code> → <code>addi t0, zero, 5</code>; <code>mv a0, t0</code> → <code>addi a0, t0, 0</code>; <code>j label</code> → <code>jal zero, label</code>; <code>ret</code> → <code>jalr zero, 0(ra)</code>; <code>beqz a0, L</code> → <code>beq a0, zero, L</code>.</p>
+<h3>4.4 Functions and the stack</h3>
+<p>A call: arguments go in <code>a0</code>…, then <code>call f</code> (a <code>jal ra, f</code>); the result comes back in <code>a0</code>. If a function calls another function, the inner <code>call</code> overwrites <code>ra</code>, so the outer function must <strong>save <code>ra</code> on the stack</strong> first:</p>
+<div class="highlight"><pre><span></span><code><span class="nl">factorial:</span>
+<span class="w">    </span><span class="nf">li</span><span class="w">   </span><span class="no">t0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">    </span><span class="nf">bgt</span><span class="w">  </span><span class="no">a0</span><span class="p">,</span><span class="w"> </span><span class="no">t0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="no">f</span><span class="w">        </span><span class="c1"># n &gt; 1? then recurse</span>
+<span class="w">    </span><span class="nf">li</span><span class="w">   </span><span class="no">a0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">    </span><span class="nf">ret</span>
+<span class="err">1:</span><span class="w">  </span><span class="nf">addi</span><span class="w"> </span><span class="no">sp</span><span class="p">,</span><span class="w"> </span><span class="no">sp</span><span class="p">,</span><span class="w"> </span><span class="mi">-16</span><span class="w">       </span><span class="c1"># make room (sp stays 16-byte aligned)</span>
+<span class="w">    </span><span class="nf">sw</span><span class="w">   </span><span class="no">ra</span><span class="p">,</span><span class="w"> </span><span class="mi">12</span><span class="p">(</span><span class="no">sp</span><span class="p">)</span><span class="w">        </span><span class="c1"># save return address</span>
+<span class="w">    </span><span class="nf">sw</span><span class="w">   </span><span class="no">a0</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">(</span><span class="no">sp</span><span class="p">)</span><span class="w">         </span><span class="c1"># save n</span>
+<span class="w">    </span><span class="nf">addi</span><span class="w"> </span><span class="no">a0</span><span class="p">,</span><span class="w"> </span><span class="no">a0</span><span class="p">,</span><span class="w"> </span><span class="mi">-1</span>
+<span class="w">    </span><span class="nf">call</span><span class="w"> </span><span class="no">factorial</span><span class="w">         </span><span class="c1"># a0 = factorial(n-1)</span>
+<span class="w">    </span><span class="nf">lw</span><span class="w">   </span><span class="no">t1</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">(</span><span class="no">sp</span><span class="p">)</span>
+<span class="w">    </span><span class="nf">mul</span><span class="w">  </span><span class="no">a0</span><span class="p">,</span><span class="w"> </span><span class="no">a0</span><span class="p">,</span><span class="w"> </span><span class="no">t1</span><span class="w">        </span><span class="c1"># needs the M extension (RV32IM)</span>
+<span class="w">    </span><span class="nf">lw</span><span class="w">   </span><span class="no">ra</span><span class="p">,</span><span class="w"> </span><span class="mi">12</span><span class="p">(</span><span class="no">sp</span><span class="p">)</span>
+<span class="w">    </span><span class="nf">addi</span><span class="w"> </span><span class="no">sp</span><span class="p">,</span><span class="w"> </span><span class="no">sp</span><span class="p">,</span><span class="w"> </span><span class="mi">16</span>
+<span class="w">    </span><span class="nf">ret</span>
+</code></pre></div>
+<p>The stack grows <em>down</em>: subtracting from <code>sp</code> allocates space.</p>
+<h3>4.5 Encoding: six formats, all 32 bits</h3>
+<p>Every instruction is 32 bits, and the lowest 7 bits are always the <strong>opcode</strong>. Register fields are always in the same place, which keeps the decoder hardware simple.</p>
+<div class="highlight"><pre><span></span><code>R-type  funct7[31:25] rs2[24:20] rs1[19:15] funct3[14:12] rd[11:7]  opcode[6:0]   add, sub, and…
+I-type  imm[11:0]           rs1         funct3        rd        opcode        addi, lw, jalr
+S-type  imm[11:5]     rs2   rs1         funct3        imm[4:0]  opcode        sw, sb
+B-type  like S, with the immediate bits shuffled; offsets in multiples of 2           beq, bne…
+U-type  imm[31:12]                                    rd        opcode        lui, auipc
+J-type  imm[20|10:1|11|19:12] shuffled                rd        opcode        jal
+</code></pre></div>
+<p>Worked example: <code>add x1, x2, x3</code></p>
+<div class="highlight"><pre><span></span><code>funct7   rs2   rs1   funct3 rd    opcode
+0000000 00011 00010  000   00001 0110011   = 0x003100B3
+</code></pre></div>
+<p>You can check this yourself:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">echo</span><span class="w"> </span><span class="s1">'add x1, x2, x3'</span><span class="w"> </span>&gt;<span class="w"> </span>t.s<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>riscv64-linux-gnu-as<span class="w"> </span>t.s<span class="w"> </span>-o<span class="w"> </span>t.o<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>riscv64-linux-gnu-objdump<span class="w"> </span>-d<span class="w"> </span>t.o
+</code></pre></div>
+<h3>4.6 System calls</h3>
+<p>To print or exit, a program asks the environment with <code>ecall</code>, with the call number in <code>a7</code>. <strong>RARS</strong> uses its own numbers (1 = print integer, 4 = print string, 10 = exit). <strong>Linux</strong> uses different ones (64 = write, 93 = exit). Always check which environment you're in.</p>
+<hr />
+<h2>Study</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Do</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Install <a href="https://github.com/TheThirdOne/rars" target="_blank" rel="noopener">RARS</a> (needs Java) and open <a href="https://ripes.me" target="_blank" rel="noopener">Ripes</a> in your browser. Run a hello-world in each</td>
+<td>3 h</td>
+</tr>
+<tr>
+<td>The RISC-V ISA manual, volume I ("Unprivileged"), from <a href="https://riscv.org/specifications/ratified/" target="_blank" rel="noopener">riscv.org</a>: the RV32I chapter. It's very readable for a spec</td>
+<td>8 h</td>
+</tr>
+<tr>
+<td>Print a "RISC-V reference card" (search for that phrase; many universities publish one) and keep it beside you</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Optional book: Patterson &amp; Hennessy, <em>Computer Organization and Design: RISC-V Edition</em>, chapter 2</td>
+<td>10 h</td>
+</tr>
+<tr>
+<td>In Ripes, choose the 5-stage pipeline processor, run your factorial, and watch instructions flow through the stages. Keep this in mind for Module 8</td>
+<td>3 h</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>Labs</h2>
+<p>Write each function in its own file, test it in RARS or Ripes, and then (if you installed the toolchain) with the course harness.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Function</th>
+<th>Practises</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4.1</td>
+<td><code>int sum_array(int *a, int n)</code></td>
+<td>loops, <code>lw</code>, pointer arithmetic</td>
+</tr>
+<tr>
+<td>4.2</td>
+<td><code>int max_array(int *a, int n)</code></td>
+<td>signed branches</td>
+</tr>
+<tr>
+<td>4.3</td>
+<td><code>long my_strlen(const char *s)</code></td>
+<td>bytes, <code>lbu</code></td>
+</tr>
+<tr>
+<td>4.4</td>
+<td><code>long factorial(long n)</code>, recursive</td>
+<td>the stack, saving <code>ra</code></td>
+</tr>
+<tr>
+<td>4.5</td>
+<td><code>void bubble_sort(int *a, int n)</code></td>
+<td>nested loops, stores</td>
+</tr>
+<tr>
+<td>4.6</td>
+<td>Hand-encode <code>sub x10, x11, x12</code>, <code>addi x2, x2, -16</code>, <code>sw x1, 12(x2)</code></td>
+<td>R, I and S formats</td>
+</tr>
+<tr>
+<td>4.7</td>
+<td>Hand-decode <code>0x00052303</code> and <code>0xfe029ae3</code></td>
+<td>I and B formats</td>
+</tr>
+</tbody>
+</table></div>
+<p>Solutions: <a href="https://github.com/Alameen101/machinelanguage/blob/main/course/solutions/m04/exercises.s" target="_blank" rel="noopener"><code>solutions/m04/exercises.s</code></a> (RV64 for the Linux harness; see its header for RARS). Run all checks with:</p>
+<div class="highlight"><pre><span></span><code>bash<span class="w"> </span>course/tests/run_all.sh
+</code></pre></div>
+<p>To test only your own file on Linux/WSL with the toolchain:</p>
+<div class="highlight"><pre><span></span><code>riscv64-linux-gnu-gcc<span class="w"> </span>-static<span class="w"> </span>course/tests/harness.c<span class="w"> </span>my_solutions.s<span class="w"> </span>-o<span class="w"> </span>rv<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>qemu-riscv64<span class="w"> </span>./rv
+</code></pre></div>
+<hr />
+<h2>Project: a RISC-V disassembler</h2>
+<p>Write <code>rvdis.py</code> (or another language), which reads 32-bit words in hex and prints RV32I assembly for at least <code>add sub and or xor sll slt addi andi slli lw lbu sw beq bne blt bge lui auipc jal jalr ecall</code>.</p>
+<ul>
+<li>Test it against <a href="https://github.com/Alameen101/machinelanguage/blob/main/course/solutions/m04/decoder-tests.tsv" target="_blank" rel="noopener"><code>solutions/m04/decoder-tests.tsv</code></a>: 26 real encodings with the expected output, made with the GNU tools. Your output should match every line.</li>
+<li>The tricky part is the <strong>B and J immediates</strong>: the bits are shuffled and the offset is in multiples of 2. Get the sign extension right; several test vectors are negative.</li>
+<li><strong>Stretch:</strong> read an actual ELF file's <code>.text</code> section (Python's built-in <code>struct</code> module is enough), and compare your output with <code>riscv64-linux-gnu-objdump -d -M no-aliases,numeric</code>.</li>
+</ul>
+<p>Keep this decoder. It becomes the front half of the RISC-V emulator capstone in Module 9.</p>
+<hr />
+<h2>Quiz</h2>
+<ol>
+<li>What does <code>x0</code> always contain, and why is that useful? Give two pseudo-instructions that rely on it.</li>
+<li>Why must a non-leaf function save <code>ra</code>?</li>
+<li>Which registers may a function overwrite without restoring them?</li>
+<li>Why are the B-type immediate bits shuffled instead of stored in order?</li>
+<li>What's the difference between <code>lb</code> and <code>lbu</code>?</li>
+<li><code>addi x2, x2, -16</code> encodes as <code>0xff010113</code>. Where does <code>-16</code> appear in those bits?</li>
+</ol>
+<details>
+<summary><strong>Answers</strong></summary>
+<p><strong>Labs</strong></p>
+<ul>
+<li>4.6: <code>0x40c58533</code> · <code>0xff010113</code> · <code>0x00112623</code></li>
+<li>4.7: <code>lw x6, 0(x10)</code> · <code>bne x5, x0, -12</code></li>
+</ul>
+<p><strong>Quiz</strong></p>
+<ol>
+<li>
+<ol start="0">
+<li>Without it you'd need extra instructions to get a zero. <code>li t0, 5</code> = <code>addi t0, zero, 5</code>; <code>mv</code> = <code>addi rd, rs, 0</code>; <code>j</code> = <code>jal zero, …</code> (the link is thrown away); <code>beqz</code> = <code>beq rs, zero, …</code></li>
+</ol>
+</li>
+<li>Its own <code>call</code> overwrites <code>ra</code>, and without the saved copy it couldn't return to its caller</li>
+<li><code>t0</code>–<code>t6</code>, <code>a0</code>–<code>a7</code> and <code>ra</code> (caller-saved). <code>s0</code>–<code>s11</code> and <code>sp</code> must be restored</li>
+<li>So that each immediate bit sits in the same position across the S, B, I, U and J formats. This makes the hardware simpler and faster, at the cost of harder hand-decoding</li>
+<li><code>lb</code> sign-extends the byte (<code>0xFF</code> → −1); <code>lbu</code> zero-extends it (<code>0xFF</code> → 255)</li>
+<li>In the top 12 bits: <code>0xff0</code> = <code>1111 1111 0000</code> = −16 in 12-bit two's complement</li>
+</ol>
+</details>
+<hr />
+<h2>Checkpoint</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-k="module-04-1"> <span>All five functions pass the harness (or work in RARS)</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="module-04-2"> <span>Your disassembler matches all 26 test vectors</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="module-04-3"> <span>You can explain from memory why factorial needs the stack</span></label></li>
+</ul>
+<p><strong>Next:</strong> <a href="#module-05">Module 5: x86-64 assembly on a real computer</a></p></article>
+<article id="p-module-05" hidden><h1>Module 5: x86-64 assembly on a real computer</h1>
+<p><strong>Level:</strong> Intermediate · <strong>Full-time:</strong> weeks 8–10 (about 105 h) · <strong>Part-time:</strong> about 10 weeks</p>
+<h2>Goals</h2>
+<p>By the end of this module you can:</p>
+<ul>
+<li>Write x86-64 programs and functions in NASM that follow the System V calling convention</li>
+<li>Make Linux system calls directly, with no C library</li>
+<li>Step through any program one instruction at a time in GDB and inspect registers, flags and memory</li>
+<li>Decode x86-64 machine code by hand: prefixes, REX, opcode, ModRM, SIB, displacement, immediate</li>
+<li>Write a working program as raw bytes</li>
+</ul>
+<blockquote>
+<p><strong>Apple Silicon Mac?</strong> Your CPU runs ARM64, not x86-64. You have three options: do this module in a Linux x86-64 virtual machine or cloud machine; use <a href="https://godbolt.org" target="_blank" rel="noopener">Compiler Explorer</a> for reading; or take this module's ideas to ARM64 assembly (the concepts map one-to-one, and the encoding is fixed-width like RISC-V). <strong>Windows:</strong> use WSL. Native Windows uses a different calling convention.</p>
+</blockquote>
+<hr />
+<h2>Lessons</h2>
+<h3>5.1 Registers</h3>
+<p>Sixteen 64-bit general-purpose registers: <code>rax rbx rcx rdx rsi rdi rbp rsp r8</code>–<code>r15</code>. Each has smaller views of its low bits:</p>
+<div class="highlight"><pre><span></span><code>rax (64 bits)
+          eax (low 32)
+                ax (low 16)
+                ah | al (8 + 8)
+</code></pre></div>
+<p><strong>Important:</strong> writing a 32-bit register (<code>mov eax, 5</code>) <strong>zeroes</strong> the top 32 bits of <code>rax</code>. Writing <code>ax</code> or <code>al</code> doesn't touch the rest. Also: <code>rip</code> is the instruction pointer (x86's PC), and <code>rflags</code> holds the status flags: <strong>ZF</strong> (zero), <strong>SF</strong> (sign), <strong>CF</strong> (carry, for unsigned overflow) and <strong>OF</strong> (overflow, for signed overflow).</p>
+<h3>5.2 Flags and conditional jumps</h3>
+<p>Unlike RISC-V, x86 compares by setting flags and then branching on them:</p>
+<div class="highlight"><pre><span></span><code><span class="nf">cmp</span><span class="w">  </span><span class="no">eax</span><span class="p">,</span><span class="w"> </span><span class="no">ebx</span><span class="w">       </span><span class="c1">; computes eax - ebx, sets flags, throws the result away</span>
+<span class="nf">jl</span><span class="w">   </span><span class="no">less</span><span class="w">          </span><span class="c1">; signed:   jl jle jg jge</span>
+<span class="nf">jb</span><span class="w">   </span><span class="no">below</span><span class="w">         </span><span class="c1">; unsigned: jb jbe ja jae</span>
+<span class="nf">je</span><span class="w">   </span><span class="no">equal</span><span class="w">         </span><span class="c1">; je / jz are the same instruction</span>
+</code></pre></div>
+<p>Choosing <code>jl</code> instead of <code>jb</code> is how <em>you</em> decide whether the bits are signed (lesson 1.3 again). <code>cmovCC</code> moves conditionally without branching, and <code>setCC</code> writes 0 or 1 into a byte register.</p>
+<h3>5.3 Addressing modes</h3>
+<p>x86 lets most instructions read or write memory directly, with a rich address form:</p>
+<div class="highlight"><pre><span></span><code>[base + index*scale + displacement]      scale = 1, 2, 4 or 8
+mov eax, [rdi + rsi*4 + 8]                ; eax = a[i + 2] when rdi = a, rsi = i, ints are 4 bytes
+lea rax, [rdi + rsi*4 + 8]                ; same address arithmetic, but no memory access: rax = the address
+</code></pre></div>
+<p><code>lea</code> is often used just for fast arithmetic: <code>lea eax, [rdi + rsi]</code> adds two registers into a third.</p>
+<h3>5.4 Calling convention (System V AMD64: Linux, macOS, BSD)</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Integer arguments</td>
+<td><code>rdi, rsi, rdx, rcx, r8, r9</code>, then the stack</td>
+</tr>
+<tr>
+<td>Return value</td>
+<td><code>rax</code> (and <code>rdx</code> for 128-bit)</td>
+</tr>
+<tr>
+<td>Callee-saved (restore before returning)</td>
+<td><code>rbx, rbp, r12–r15, rsp</code></td>
+</tr>
+<tr>
+<td>Caller-saved (any call may change them)</td>
+<td><code>rax, rcx, rdx, rsi, rdi, r8–r11</code></td>
+</tr>
+<tr>
+<td>Stack</td>
+<td>grows down; <code>rsp</code> must be 16-byte aligned at each <code>call</code> instruction; <code>call</code> pushes the 8-byte return address</td>
+</tr>
+</tbody>
+</table></div>
+<h3>5.5 Linux system calls</h3>
+<p>Put the call number in <code>rax</code> and the arguments in <code>rdi, rsi, rdx, r10, r8, r9</code>, then run <code>syscall</code>. The result comes back in <code>rax</code> (a negative value means an error). <code>syscall</code> overwrites <code>rcx</code> and <code>r11</code>. Common numbers: 0 = read, 1 = write, 60 = exit. The full list is in the Linux kernel's syscall table, or <code>man 2 syscalls</code>.</p>
+<h3>5.6 How x86-64 instructions are encoded</h3>
+<p>x86 instructions are 1–15 bytes long, built from optional parts in this order:</p>
+<div class="highlight"><pre><span></span><code>[prefixes] [REX] opcode (1–3 bytes) [ModRM] [SIB] [displacement] [immediate]
+</code></pre></div>
+<ul>
+<li><strong>REX</strong> (<code>0x40</code>–<code>0x4F</code>): needed for 64-bit operand size (<code>REX.W</code> = <code>0x48</code>) and for registers r8–r15.</li>
+<li><strong>ModRM</strong> byte = <code>mod(2 bits) reg(3) rm(3)</code>: <code>mod = 11</code> means <code>rm</code> is a register; other values mean memory, with 0, 1 or 4 bytes of displacement.</li>
+<li><strong>SIB</strong> byte = <code>scale(2) index(3) base(3)</code>, used when <code>rm = 100</code>.</li>
+<li>Register numbers: <code>rax=0 rcx=1 rdx=2 rbx=3 rsp=4 rbp=5 rsi=6 rdi=7</code>.</li>
+</ul>
+<p>Worked examples (checked with NASM):</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Bytes</th>
+<th>Instruction</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>01 D8</code></td>
+<td><code>add eax, ebx</code></td>
+<td>opcode <code>01</code> = ADD r/m32, r32 · ModRM <code>D8</code> = <code>11 011 000</code>: register mode, reg = ebx (3), rm = eax (0)</td>
+</tr>
+<tr>
+<td><code>48 01 D8</code></td>
+<td><code>add rax, rbx</code></td>
+<td>the same, plus REX.W for 64-bit</td>
+</tr>
+<tr>
+<td><code>8B 44 B7 08</code></td>
+<td><code>mov eax, [rdi+rsi*4+8]</code></td>
+<td><code>8B</code> = MOV r32, r/m32 · ModRM <code>44</code> = <code>01 000 100</code>: 1-byte displacement, reg = eax, rm = SIB · SIB <code>B7</code> = <code>10 110 111</code>: scale 4, index rsi, base rdi · disp <code>08</code></td>
+</tr>
+<tr>
+<td><code>B8 05 00 00 00</code></td>
+<td><code>mov eax, 5</code></td>
+<td><code>B8</code>+register number, then a 4-byte little-endian immediate</td>
+</tr>
+<tr>
+<td><code>EB FE</code></td>
+<td><code>jmp $</code></td>
+<td>short jump, offset −2: jumps to itself (an infinite loop)</td>
+</tr>
+<tr>
+<td><code>C3</code></td>
+<td><code>ret</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>0F 05</code></td>
+<td><code>syscall</code></td>
+<td>two-byte opcode</td>
+</tr>
+</tbody>
+</table></div>
+<h3>5.7 GDB cheat sheet</h3>
+<div class="highlight"><pre><span></span><code>gdb ./prog
+starti                 stop before the first instruction
+layout asm / layout regs   split-screen views (Ctrl-x a to leave)
+stepi  (si)            run one instruction, entering calls
+nexti  (ni)            run one instruction, stepping over calls
+info registers         all registers; p $rax, p/x $rax, p $eflags
+x/16xb $rsp            examine 16 bytes at rsp in hex
+x/4i $rip              the next 4 instructions
+break *0x401000        breakpoint at an address
+disassemble            the current function
+</code></pre></div>
+<hr />
+<h2>Study</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Do</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://ost2.fyi" target="_blank" rel="noopener">OpenSecurityTraining2: Architecture 1001, x86-64 Assembly</a> (free account). Do all of it, including the debugger exercises. <strong>This is the core of the module</strong></td>
+<td>40 h</td>
+</tr>
+<tr>
+<td>Build, run, <code>objdump</code> and <code>gdb</code>-step every file in <a href="https://github.com/Alameen101/machinelanguage/tree/main/examples" target="_blank" rel="noopener"><code>../examples/</code></a></td>
+<td>3 h</td>
+</tr>
+<tr>
+<td>CS:APP chapter 3 (sections 3.1–3.7) if you have the book, or the CMU 15-213 lecture slides on "Machine-Level Programming I–III" from the <a href="https://www.cs.cmu.edu/~213/schedule.html" target="_blank" rel="noopener">schedule page</a></td>
+<td>12 h</td>
+</tr>
+<tr>
+<td>Intel® 64 and IA-32 Architectures Software Developer's Manual, Volume 2, chapter 2 ("Instruction Format"). Search the title on intel.com. Skim the rest; it's a reference, not reading</td>
+<td>4 h</td>
+</tr>
+<tr>
+<td><a href="https://godbolt.org" target="_blank" rel="noopener">Compiler Explorer</a>: paste each of your C functions in and compare its assembly with yours</td>
+<td>ongoing</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>Labs</h2>
+<p><strong>5.1–5.5:</strong> write <code>sum_array</code>, <code>max_array</code> (use <code>cmovg</code>), <code>my_strlen</code>, a recursive <code>factorial</code> (save a callee-saved register) and <code>bubble_sort</code> in NASM. They're the same functions as Module 4, so compare the two instruction sets side by side.</p>
+<p>Test them against the C harness:</p>
+<div class="highlight"><pre><span></span><code>nasm<span class="w"> </span>-f<span class="w"> </span>elf64<span class="w"> </span>my_solutions.asm<span class="w"> </span>-o<span class="w"> </span>my.o<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>gcc<span class="w"> </span>-no-pie<span class="w"> </span>course/tests/harness.c<span class="w"> </span>my.o<span class="w"> </span>-o<span class="w"> </span>t<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./t
+</code></pre></div>
+<p>Solutions: <a href="https://github.com/Alameen101/machinelanguage/blob/main/course/solutions/m05/exercises.asm" target="_blank" rel="noopener"><code>solutions/m05/exercises.asm</code></a></p>
+<p><strong>5.6</strong> Write <code>print_number.asm</code>: print a number in decimal using only <code>div</code> and the <code>write</code> syscall. Solution: <a href="https://github.com/Alameen101/machinelanguage/blob/main/course/solutions/m05/print_number.asm" target="_blank" rel="noopener"><code>print_number.asm</code></a></p>
+<p><strong>5.7 Decode by hand</strong>, then check with <code>ndisasm -b 64</code> or <code>objdump</code>: <code>48 01 D8</code>, <code>8B 07</code>, <code>53</code>, <code>E8 00 00 00 00</code>, <code>90</code>.</p>
+<p><strong>5.8 GDB flag lab.</strong> In GDB, step through <code>mov al, 0x7F</code> / <code>add al, 1</code>, then <code>mov al, 0xFF</code> / <code>add al, 1</code>. After each <code>add</code>, record ZF, SF, CF and OF, and explain each one using lesson 1.3.</p>
+<p><strong>5.9 Calling-convention bug.</strong> Delete <code>push rbx</code>/<code>pop rbx</code> from your factorial and keep using <code>rbx</code>. Does the harness still pass? Whatever happens, explain why this is a bug, and why bugs like it appear and disappear in bigger programs.</p>
+<hr />
+<h2>Project</h2>
+<p><strong>A. Raw bytes.</strong> Write a program that exits with code 42, using only <code>db</code> lines: no instruction names at all. Work out each byte from the tables in lesson 5.6. Confirm with <code>objdump</code> that the CPU reads your bytes the way you meant. Solution: <a href="https://github.com/Alameen101/machinelanguage/blob/main/course/solutions/m05/exit42_bytes.asm" target="_blank" rel="noopener"><code>exit42_bytes.asm</code></a></p>
+<p><strong>B. A real tool.</strong> Write <code>upper.asm</code>: read standard input in a loop, convert a–z to A–Z, write to standard output, and exit cleanly at end of input. It must work on input larger than its buffer:</p>
+<div class="highlight"><pre><span></span><code>cat<span class="w"> </span>big.txt<span class="w"> </span><span class="p">|</span><span class="w"> </span>./upper<span class="w"> </span>&gt;<span class="w"> </span>out.txt
+</code></pre></div>
+<p>Solution: <a href="https://github.com/Alameen101/machinelanguage/blob/main/course/solutions/m05/upper.asm" target="_blank" rel="noopener"><code>upper.asm</code></a></p>
+<p><strong>Stretch:</strong> add a <code>-l</code> mode that lowercases instead. You'll need to read the command line, which Linux puts on the stack at <code>_start</code>: <code>[rsp]</code> = argc, <code>[rsp+8]</code> = argv[0], and so on.</p>
+<hr />
+<h2>Quiz</h2>
+<ol>
+<li>After <code>mov rax, -1</code> then <code>mov eax, 1</code>, what is <code>rax</code>? And after <code>mov al, 1</code> instead?</li>
+<li>Which jump would you use after <code>cmp</code> on two unsigned sizes, <code>jl</code> or <code>jb</code>? Why?</li>
+<li>Name the six integer argument registers in order.</li>
+<li>Why must <code>rsp</code> be 16-byte aligned at a <code>call</code>?</li>
+<li>What does the <code>48</code> byte mean at the start of <code>48 01 D8</code>?</li>
+<li>What's the difference between <code>mov rax, [rdi+8]</code> and <code>lea rax, [rdi+8]</code>?</li>
+<li>Why is x86 harder to disassemble than RISC-V?</li>
+</ol>
+<details>
+<summary><strong>Answers</strong></summary>
+<p><strong>Labs</strong></p>
+<ul>
+<li>5.7: <code>add rax, rbx</code> · <code>mov eax, [rdi]</code> · <code>push rbx</code> · <code>call</code> the next instruction (offset 0) · <code>nop</code></li>
+<li>5.8: <code>0x7F + 1</code> → <code>0x80</code>: ZF=0, SF=1, CF=0, OF=1 (127 + 1 overflows as signed). <code>0xFF + 1</code> → <code>0x00</code>: ZF=1, SF=0, CF=1, OF=0 (255 + 1 wraps as unsigned, but −1 + 1 = 0 is correct as signed)</li>
+<li>5.9: <code>rbx</code> belongs to the caller. In the harness, <code>main</code> (compiled C) may keep a value in <code>rbx</code> across the call, and your function corrupts it. Whether that shows up depends on what the compiler happened to keep in <code>rbx</code>, which is why such bugs can appear and disappear when unrelated code changes</li>
+</ul>
+<p><strong>Quiz</strong></p>
+<ol>
+<li><code>0x0000000000000001</code> (a 32-bit write zero-extends). With <code>mov al, 1</code>: <code>0xFFFFFFFFFFFFFF01</code></li>
+<li><code>jb</code>: <code>jl</code> reads the values as signed, so a huge unsigned size would look negative</li>
+<li><code>rdi, rsi, rdx, rcx, r8, r9</code></li>
+<li>The ABI promises it, so functions (and SSE instructions that need aligned memory) can rely on it without checking</li>
+<li>The REX prefix with W = 1: use 64-bit operands</li>
+<li><code>mov</code> loads the 8 bytes stored at <code>rdi+8</code>; <code>lea</code> puts the address <code>rdi+8</code> itself into <code>rax</code> and doesn't touch memory</li>
+<li>Instructions vary from 1 to 15 bytes, so you have to know where one starts to decode the next. Starting in the wrong place gives plausible-looking garbage. RISC-V instructions are all 4 bytes and aligned</li>
+</ol>
+</details>
+<hr />
+<h2>Checkpoint</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-k="module-05-1"> <span>All five functions pass the harness; <code>print_number</code> and <code>upper</code> work</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="module-05-2"> <span>OST2 Architecture 1001 completed</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="module-05-3"> <span>You can decode <code>8B 44 B7 08</code> by hand and explain every bit of the ModRM and SIB bytes</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="module-05-4"> <span>You use GDB comfortably: you can find a bug by stepping instructions, not by guessing</span></label></li>
+</ul>
+<p><strong>Next:</strong> <a href="#module-06">Module 6: How C becomes machine code</a></p></article>
+<article id="p-module-06" hidden><h1>Module 6: How C becomes machine code</h1>
+<p><strong>Level:</strong> Intermediate → Advanced · <strong>Full-time:</strong> weeks 11–12 (about 70 h) · <strong>Part-time:</strong> about 7 weeks</p>
+<h2>Goals</h2>
+<p>By the end of this module you can:</p>
+<ul>
+<li>Name every stage from <code>.c</code> file to running process, and inspect the output of each</li>
+<li>Read compiler output at <code>-O0</code> and <code>-O2</code> and explain what the optimizer did</li>
+<li>Recognise how C constructs (locals, pointers, arrays, structs, loops, <code>switch</code>, calls) look in machine code</li>
+<li>Explain object files, symbols, relocations, static and dynamic linking, and the loader</li>
+<li>Defuse the CS:APP Bomb Lab using only the binary</li>
+</ul>
+<hr />
+<h2>Lessons</h2>
+<h3>6.1 The pipeline</h3>
+<div class="highlight"><pre><span></span><code>hello.c  --preprocess--&gt;  hello.i  --compile--&gt;  hello.s  --assemble--&gt;  hello.o  --link--&gt;  hello  --load--&gt;  process
+         gcc -E                    gcc -S                  gcc -c                  gcc / ld          the kernel + ld.so
+</code></pre></div>
+<p>Try each stage yourself. Every file in between is something you can read:</p>
+<div class="highlight"><pre><span></span><code>gcc<span class="w"> </span>-E<span class="w"> </span>hello.c<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>gcc<span class="w"> </span>-S<span class="w"> </span>-O1<span class="w"> </span>-masm<span class="o">=</span>intel<span class="w"> </span>hello.c<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>cat<span class="w"> </span>hello.s
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>gcc<span class="w"> </span>-c<span class="w"> </span>hello.c<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>objdump<span class="w"> </span>-d<span class="w"> </span>-M<span class="w"> </span>intel<span class="w"> </span>hello.o
+</code></pre></div>
+<h3>6.2 What the optimizer does</h3>
+<p>The examples below are <strong>real output</strong> from GCC 13 on x86-64 (<code>objdump -d -M intel</code>). Yours may differ slightly between compiler versions, which is a lesson in itself.</p>
+<p><code>int sq(int n) { return n * n; }</code></p>
+<p>At <code>-O0</code>, every variable lives in memory on the stack, so it's easy to debug but slow:</p>
+<div class="highlight"><pre><span></span><code><span class="nf">push</span><span class="w"> </span><span class="no">rbp</span>
+<span class="nf">mov</span><span class="w">  </span><span class="no">rbp</span><span class="p">,</span><span class="w"> </span><span class="no">rsp</span>
+<span class="nf">mov</span><span class="w">  </span><span class="no">DWORD</span><span class="w"> </span><span class="no">PTR</span><span class="w"> </span><span class="p">[</span><span class="no">rbp-0x4</span><span class="p">],</span><span class="w"> </span><span class="no">edi</span><span class="w">     </span><span class="c1">; store n in a stack slot</span>
+<span class="nf">mov</span><span class="w">  </span><span class="no">eax</span><span class="p">,</span><span class="w"> </span><span class="no">DWORD</span><span class="w"> </span><span class="no">PTR</span><span class="w"> </span><span class="p">[</span><span class="no">rbp-0x4</span><span class="p">]</span><span class="w">     </span><span class="c1">; load it straight back</span>
+<span class="nf">imul</span><span class="w"> </span><span class="no">eax</span><span class="p">,</span><span class="w"> </span><span class="no">eax</span>
+<span class="nf">pop</span><span class="w">  </span><span class="no">rbp</span>
+<span class="nf">ret</span>
+</code></pre></div>
+<p>At <code>-O2</code>, values stay in registers:</p>
+<div class="highlight"><pre><span></span><code><span class="nf">imul</span><span class="w"> </span><span class="no">edi</span><span class="p">,</span><span class="w"> </span><span class="no">edi</span>
+<span class="nf">mov</span><span class="w">  </span><span class="no">eax</span><span class="p">,</span><span class="w"> </span><span class="no">edi</span>
+<span class="nf">ret</span>
+</code></pre></div>
+<p>The optimizer can also change <em>how</em> something is computed. This <code>switch</code> returns 11, 22, 33, 44, 55 or 66 for k = 0…5:</p>
+<div class="highlight"><pre><span></span><code><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">case</span><span class="w"> </span><span class="mi">0</span><span class="p">:</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mi">11</span><span class="p">;</span><span class="w"> </span><span class="k">case</span><span class="w"> </span><span class="mi">1</span><span class="p">:</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mi">22</span><span class="p">;</span><span class="w"> </span><span class="cm">/* … */</span><span class="w"> </span><span class="k">case</span><span class="w"> </span><span class="mi">5</span><span class="p">:</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mi">66</span><span class="p">;</span><span class="w"> </span><span class="k">default</span><span class="o">:</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>GCC noticed the pattern 11 × (k + 1) and removed the <code>switch</code> completely:</p>
+<div class="highlight"><pre><span></span><code><span class="nf">mov</span><span class="w">  </span><span class="no">eax</span><span class="p">,</span><span class="w"> </span><span class="mi">0xffffffff</span><span class="w">        </span><span class="c1">; assume -1</span>
+<span class="nf">cmp</span><span class="w">  </span><span class="no">edi</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span>
+<span class="nf">ja</span><span class="w">   </span><span class="no">done</span><span class="w">                   </span><span class="c1">; k &gt; 5 (unsigned, so negative k also counts as &gt; 5)</span>
+<span class="nf">add</span><span class="w">  </span><span class="no">edi</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="w">                 </span><span class="c1">; k + 1</span>
+<span class="nf">lea</span><span class="w">  </span><span class="no">eax</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">rdi</span><span class="err">+</span><span class="no">rdi</span><span class="p">*</span><span class="mi">4</span><span class="p">]</span><span class="w">       </span><span class="c1">; 5(k+1)</span>
+<span class="nf">lea</span><span class="w">  </span><span class="no">eax</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">rdi</span><span class="err">+</span><span class="no">rax</span><span class="p">*</span><span class="mi">2</span><span class="p">]</span><span class="w">       </span><span class="c1">; (k+1) + 2·5(k+1) = 11(k+1)</span>
+<span class="nl">done:</span><span class="w"> </span><span class="nf">ret</span>
+</code></pre></div>
+<p>When the cases call different functions, GCC builds a <strong>jump table</strong> instead: an array of addresses in <code>.rodata</code>, indexed by the case number.</p>
+<div class="highlight"><pre><span></span><code><span class="nf">cmp</span><span class="w">    </span><span class="no">edi</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span>
+<span class="nf">ja</span><span class="w">     </span><span class="no">default</span>
+<span class="nf">lea</span><span class="w">    </span><span class="no">rdx</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">rip</span><span class="err">+</span><span class="no">table</span><span class="p">]</span>
+<span class="nf">movsxd</span><span class="w"> </span><span class="no">rax</span><span class="p">,</span><span class="w"> </span><span class="no">DWORD</span><span class="w"> </span><span class="no">PTR</span><span class="w"> </span><span class="p">[</span><span class="no">rdx</span><span class="err">+</span><span class="no">rdi</span><span class="p">*</span><span class="mi">4</span><span class="p">]</span><span class="w">   </span><span class="c1">; load the table entry for this case</span>
+<span class="nf">add</span><span class="w">    </span><span class="no">rax</span><span class="p">,</span><span class="w"> </span><span class="no">rdx</span>
+<span class="nf">jmp</span><span class="w">    </span><span class="no">rax</span><span class="w">                          </span><span class="c1">; an indirect jump</span>
+</code></pre></div>
+<p>Recognising jump tables is a core reverse-engineering skill (Module 7).</p>
+<h3>6.3 Data layout</h3>
+<p>Structs are laid out in order, with padding so each field is aligned to its size:</p>
+<div class="highlight"><pre><span></span><code><span class="k">struct</span><span class="w"> </span><span class="nc">point</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">tag</span><span class="p">;</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="p">;</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">y</span><span class="p">;</span><span class="w"> </span><span class="p">};</span><span class="w">   </span><span class="c1">// tag @0, (3 bytes padding), x @4, y @8, size 16</span>
+<span class="kt">long</span><span class="w"> </span><span class="nf">get_y</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">point</span><span class="w"> </span><span class="o">*</span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">p</span><span class="o">-&gt;</span><span class="n">y</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="nf">mov</span><span class="w"> </span><span class="no">rax</span><span class="p">,</span><span class="w"> </span><span class="no">QWORD</span><span class="w"> </span><span class="no">PTR</span><span class="w"> </span><span class="p">[</span><span class="no">rdi</span><span class="err">+</span><span class="mi">0x8</span><span class="p">]</span><span class="w">   </span><span class="c1">; the 8 is offsetof(struct point, y)</span>
+<span class="nf">ret</span>
+</code></pre></div>
+<p>Arrays are consecutive elements: <code>a[i]</code> is <code>[a + i*sizeof(element)]</code>, which fits x86's <code>[base + index*scale]</code> exactly. A pointer is just an address in a 64-bit register. Globals live in <code>.data</code> (initialised), <code>.bss</code> (zero-initialised) or <code>.rodata</code> (constants and string literals).</p>
+<h3>6.4 Object files, symbols and relocations</h3>
+<p>A <code>.o</code> file is an <strong>ELF</strong> file with sections (<code>.text</code>, <code>.data</code>, <code>.bss</code>, <code>.rodata</code>, …), a <strong>symbol table</strong>, and <strong>relocations</strong>: notes saying "put the address of X here once you know it".</p>
+<div class="highlight"><pre><span></span><code><span class="k">extern</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">counter</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="nf">bump</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="o">++</span><span class="n">counter</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>$ nm o2.o
+                 U counter        ← U = used here but defined elsewhere
+0000000000000090 T bump           ← T = defined in .text
+
+$ objdump -d o2.o
+  90: mov eax, DWORD PTR [rip+0x0]    ← 0 is a placeholder
+$ objdump -r o2.o
+  0000000000000092 R_X86_64_PC32  counter-0x4
+</code></pre></div>
+<p>The relocation says: at byte offset <code>0x92</code> (inside that <code>mov</code>), write the distance from the instruction to <code>counter</code>. The <strong>linker</strong> fills in every such placeholder once it has decided where everything goes.</p>
+<h3>6.5 Linking and loading</h3>
+<ul>
+<li><strong>Static linking</strong> copies library code into your executable.</li>
+<li><strong>Dynamic linking</strong> leaves the library separate (<code>libc.so.6</code>). Calls go through the <strong>PLT</strong>, a table of small jump stubs, and data addresses through the <strong>GOT</strong>, a table of pointers. The dynamic loader <code>ld.so</code> fills these in at run time.</li>
+<li><strong>Loading:</strong> the kernel maps the ELF's segments into memory, sets up the stack (argc, argv, environment), and jumps to <code>_start</code>. In a C program, <code>_start</code> calls <code>__libc_start_main</code>, which calls <code>main</code>.</li>
+<li><strong>PIE and ASLR:</strong> modern executables are position-independent, and the system loads them at a random address each run. This is why code uses <code>rip</code>-relative addressing everywhere.</li>
+</ul>
+<p>These tools show each part:</p>
+<ul>
+<li><code>readelf -h -l -S</code>: the ELF header, segments and sections</li>
+<li><code>ldd</code>: which shared libraries a program needs</li>
+<li><code>strace ./prog</code>: every system call a program makes</li>
+<li><code>cat /proc/&lt;pid&gt;/maps</code>: a running process's memory layout</li>
+</ul>
+<hr />
+<h2>Study</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Do</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CS:APP <strong>chapter 3</strong> (rest of it: procedures, arrays, structs, buffer overflows) or the matching <a href="https://www.cs.cmu.edu/~213/schedule.html" target="_blank" rel="noopener">15-213 lecture slides</a></td>
+<td>15 h</td>
+</tr>
+<tr>
+<td>CS:APP <strong>chapter 7</strong> (Linking) or its 15-213 lecture</td>
+<td>8 h</td>
+</tr>
+<tr>
+<td><a href="https://godbolt.org" target="_blank" rel="noopener">Compiler Explorer</a>: for every lab below, compare GCC and Clang, and <code>-O0</code>, <code>-O1</code>, <code>-O2</code> and <code>-O3</code></td>
+<td>ongoing</td>
+</tr>
+<tr>
+<td>Read <code>man 5 elf</code> with <code>readelf</code> open beside it on a real binary</td>
+<td>3 h</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>Labs</h2>
+<p><strong>6.1</strong> Run every stage of lesson 6.1 on <a href="https://github.com/Alameen101/machinelanguage/blob/main/examples/add.c" target="_blank" rel="noopener"><code>../examples/add.c</code></a>. At <code>-O1</code>, why does <code>add()</code> contain <code>mov eax, 8</code> and no addition at all?</p>
+<p><strong>6.2</strong> Write <code>int sum_to(int n)</code> (sum 1…n with a <code>for</code> loop). Compare GCC <code>-O2</code> with Clang <code>-O2</code> on Compiler Explorer. One of them typically replaces the loop with a formula. Find the multiply and shift and work out the formula.</p>
+<p><strong>6.3</strong> Write a struct with fields <code>char a; double b; char c; int d;</code>. Predict each field's offset and the total size, then check with <code>offsetof</code> and <code>sizeof</code>, and in the assembly. Reorder the fields to make the struct as small as possible.</p>
+<p><strong>6.4</strong> Make two files: <code>main.c</code>, which calls <code>helper()</code>, and <code>helper.c</code>, which defines it. Compile both with <code>-c</code>. Use <code>nm</code> and <code>objdump -r</code> on <code>main.o</code> to find the relocation for <code>helper</code>. Link them, then find the final <code>call</code> in <code>objdump -d</code> and check its target.</p>
+<p><strong>6.5</strong> Run <code>strace ./a.out</code> on a hello-world C program and on <a href="https://github.com/Alameen101/machinelanguage/blob/main/examples/hello.asm" target="_blank" rel="noopener"><code>../examples/hello.asm</code></a>. Count the system calls. Where do the C program's extra calls come from?</p>
+<p><strong>6.6</strong> Compile a hello-world with <code>-static</code> and without. Compare the file sizes (<code>ls -l</code>) and <code>ldd</code> output. Then find <code>puts</code> in each with <code>objdump -d</code>.</p>
+<hr />
+<h2>Project: the Bomb Lab</h2>
+<p>Download the <strong>self-study handout</strong> of the Bomb Lab from the <a href="https://csapp.cs.cmu.edu/3e/labs.html" target="_blank" rel="noopener">CS:APP labs page</a>. The "bomb" is a program with six phases. Each phase reads a line, and the wrong input "explodes" it. You get only the executable, so you must work out each answer by reading its machine code in GDB and <code>objdump</code>.</p>
+<ul>
+<li>Set a breakpoint on <code>explode_bomb</code> first, so mistakes cost nothing.</li>
+<li>Keep notes for each phase: what the code does, in C-like pseudocode, and how you worked it out.</li>
+<li>The phases use exactly this module's topics: comparisons, loops, arrays, a <code>switch</code> jump table, recursion and linked structures.</li>
+</ul>
+<p><strong>Stretch:</strong> do the <a href="https://csapp.cs.cmu.edu/3e/labs.html" target="_blank" rel="noopener">CS:APP Data Lab</a> (bit-manipulation puzzles). It's excellent practice for lesson 1.3.</p>
+<hr />
+<h2>Quiz</h2>
+<ol>
+<li>What does each of <code>gcc -E</code>, <code>-S</code> and <code>-c</code> produce?</li>
+<li>Why is <code>-O0</code> code full of loads and stores to <code>[rbp-…]</code>?</li>
+<li>What is a relocation, and who resolves it?</li>
+<li>What is a jump table, and when does a compiler use one?</li>
+<li>What's the difference between the PLT and the GOT?</li>
+<li><code>struct { char c; long l; }</code>: what are its size and alignment, and why?</li>
+<li>What runs before <code>main</code>?</li>
+</ol>
+<details>
+<summary><strong>Answers</strong></summary>
+<p><strong>Labs</strong></p>
+<ul>
+<li>6.1: The compiler worked out 5 + 3 while compiling ("constant folding")</li>
+<li>6.2: Clang typically turns it into n(n+1)/2, computed in a way that avoids overflow in the intermediate value. GCC 13 keeps a loop, unrolled by 2</li>
+<li>6.3: a@0, b@8, c@16, d@20, size 24. Reordered as b, d, a, c: size 16</li>
+</ul>
+<p><strong>Quiz</strong></p>
+<ol>
+<li>Preprocessed C; assembly text; an object file</li>
+<li>At <code>-O0</code>, each variable gets its own stack slot and every statement reloads it, so a debugger can always find and change it</li>
+<li>A note in an object file saying "patch this location with the address of symbol X". The linker resolves it, or the dynamic loader for shared libraries</li>
+<li>An array of code addresses indexed by a value, followed by an indirect jump. Compilers use one for <code>switch</code> statements with many fairly dense cases</li>
+<li>The PLT holds small code stubs that calls go through; the GOT holds the actual addresses, which the dynamic loader fills in</li>
+<li>Size 16, alignment 8: <code>l</code> must start at a multiple of 8, so 7 bytes of padding follow <code>c</code></li>
+<li><code>_start</code> (from the C runtime), which sets up the environment and calls <code>__libc_start_main</code>. That runs the initialisers (constructors) and then calls <code>main</code></li>
+</ol>
+</details>
+<hr />
+<h2>Checkpoint</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-k="module-06-1"> <span>Bomb Lab: all six phases defused, with notes</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="module-06-2"> <span>Given a short function's <code>-O2</code> assembly, you can write equivalent C</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="module-06-3"> <span>You can explain what <code>R_X86_64_PC32 counter-0x4</code> means</span></label></li>
+</ul>
+<p><strong>Next:</strong> <a href="#module-07">Module 7: Reverse engineering and security</a></p></article>
+<article id="p-module-07" hidden><h1>Module 7: Reverse engineering and security</h1>
+<p><strong>Level:</strong> Advanced · <strong>Full-time:</strong> weeks 13–14 (about 70 h) · <strong>Part-time:</strong> about 7 weeks</p>
+<h2>Goals</h2>
+<p>By the end of this module you can:</p>
+<ul>
+<li>Analyse an unfamiliar binary with Ghidra (static analysis) and GDB (dynamic analysis)</li>
+<li>Recover a program's logic as readable pseudocode and rename its functions and variables</li>
+<li>Explain how memory-safety bugs such as stack buffer overflows work at the machine-code level</li>
+<li>Explain and detect the modern defences: stack canaries, FORTIFY_SOURCE, NX, ASLR/PIE, RELRO and CET</li>
+<li>Complete the CS:APP Attack Lab in its intended sandbox</li>
+</ul>
+<blockquote>
+<p><strong>Ethics and law.</strong> Reverse engineering and exploitation skills are for programs you wrote, programs you're licensed or permitted to analyse, and practice targets built for it: course labs, CTFs and crackme sites. Analysing other software can break licences or laws depending on where you live. When in doubt, don't. Security professionals use these skills to find and fix bugs before attackers do. That's the goal here.</p>
+</blockquote>
+<hr />
+<h2>Lessons</h2>
+<h3>7.1 Static and dynamic analysis</h3>
+<ul>
+<li><strong>Static analysis:</strong> read the binary without running it, using <code>objdump</code>, <code>strings</code>, <code>readelf</code> and <strong>Ghidra</strong>, which disassembles and also <strong>decompiles</strong> machine code into C-like pseudocode.</li>
+<li><strong>Dynamic analysis:</strong> run it and watch, using GDB breakpoints, <code>strace</code> (system calls) and <code>ltrace</code> (library calls).</li>
+</ul>
+<p>Good reverse engineers switch between the two constantly. Static analysis gives you the map; dynamic analysis confirms where you are on it.</p>
+<h3>7.2 A Ghidra workflow</h3>
+<ol>
+<li>Create a project, import the binary, and accept auto-analysis.</li>
+<li>Start from the obvious anchors: <code>main</code> (or the entry point), interesting <strong>strings</strong> (Search → For Strings), and imported library calls (<code>strcmp</code>, <code>fopen</code>, <code>recv</code>…).</li>
+<li>In the decompiler view, <strong>rename</strong> (<code>L</code>) and <strong>retype</strong> (<code>Ctrl+L</code>) as you understand things. <code>FUN_00101189</code> becomes <code>check_password</code>, and <code>param_1</code> becomes <code>char *input</code>. The pseudocode gets clearer with every name.</li>
+<li>Use <strong>cross-references</strong> (<code>X</code>) to see who calls a function or uses a piece of data.</li>
+<li>Check anything uncertain in GDB: set a breakpoint and look at the real values.</li>
+</ol>
+<h3>7.3 Patterns to recognise</h3>
+<ul>
+<li><strong>Function prologue/epilogue:</strong> <code>push rbp; mov rbp, rsp</code> … <code>leave; ret</code>, or <code>sub rsp, N</code> … <code>add rsp, N; ret</code></li>
+<li><strong>Loops:</strong> a backward conditional jump. <strong><code>if</code>:</strong> a forward conditional jump around a block</li>
+<li><strong><code>switch</code>:</strong> a bounds check, then an indirect <code>jmp</code> through a table (lesson 6.2)</li>
+<li><strong>Stripped binaries:</strong> no function names, so you rename everything yourself. <code>file ./prog</code> says whether a binary is stripped</li>
+<li><strong>Constants as fingerprints:</strong> some numbers identify algorithms. For example, <code>0x67452301</code> is part of MD5's and SHA-1's starting state</li>
+</ul>
+<h3>7.4 The stack buffer overflow, at machine level</h3>
+<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">greet</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="n">buf</span><span class="p">[</span><span class="mi">16</span><span class="p">];</span>
+<span class="w">    </span><span class="n">strcpy</span><span class="p">(</span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">);</span><span class="w">        </span><span class="cm">/* copies until the 0 byte, however long */</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"hi %s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><code>buf</code> lives on the stack, below the saved registers and the <strong>return address</strong> that <code>call</code> pushed. A name longer than 16 bytes keeps writing upwards over them. When <code>greet</code> runs <code>ret</code>, it pops whatever is there into <code>rip</code>. If an attacker controls those bytes, they control where the CPU goes next. That's the whole idea behind decades of exploits.</p>
+<p>Here's that exact program, compiled three ways with GCC 13 and given a 40-character name (real results):</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Build</th>
+<th>What happened</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ubuntu default (<code>-O1</code>, which enables FORTIFY_SOURCE)</td>
+<td><code>*** buffer overflow detected ***</code>. The compiler replaced <code>strcpy</code> with <code>__strcpy_chk</code>, which knows <code>buf</code> is 16 bytes</td>
+</tr>
+<tr>
+<td><code>-D_FORTIFY_SOURCE=0</code>, with stack protector</td>
+<td><code>*** stack smashing detected ***</code>. The <strong>canary</strong> check caught it before <code>ret</code></td>
+</tr>
+<tr>
+<td><code>-D_FORTIFY_SOURCE=0 -fno-stack-protector</code></td>
+<td>Segmentation fault <strong>at the <code>ret</code> instruction</strong>: <code>rip</code> would have become <code>0x4141414141414141</code> ("AAAAAAAA")</td>
+</tr>
+</tbody>
+</table></div>
+<p>The canary is visible in the machine code:</p>
+<div class="highlight"><pre><span></span><code><span class="nf">mov</span><span class="w">  </span><span class="no">rax</span><span class="p">,</span><span class="w"> </span><span class="no">QWORD</span><span class="w"> </span><span class="no">PTR</span><span class="w"> </span><span class="no">fs</span><span class="p">:</span><span class="mi">0x28</span><span class="w">      </span><span class="c1">; load a secret random value</span>
+<span class="nf">mov</span><span class="w">  </span><span class="no">QWORD</span><span class="w"> </span><span class="no">PTR</span><span class="w"> </span><span class="p">[</span><span class="no">rsp</span><span class="err">+</span><span class="mi">0x18</span><span class="p">],</span><span class="w"> </span><span class="no">rax</span><span class="w">   </span><span class="c1">; place it between buf and the return address</span>
+<span class="na">...</span>
+<span class="nf">mov</span><span class="w">  </span><span class="no">rax</span><span class="p">,</span><span class="w"> </span><span class="no">QWORD</span><span class="w"> </span><span class="no">PTR</span><span class="w"> </span><span class="p">[</span><span class="no">rsp</span><span class="err">+</span><span class="mi">0x18</span><span class="p">]</span>
+<span class="nf">sub</span><span class="w">  </span><span class="no">rax</span><span class="p">,</span><span class="w"> </span><span class="no">QWORD</span><span class="w"> </span><span class="no">PTR</span><span class="w"> </span><span class="no">fs</span><span class="p">:</span><span class="mi">0x28</span><span class="w">      </span><span class="c1">; has it changed?</span>
+<span class="nf">jne</span><span class="w">  </span><span class="no">.fail</span><span class="w">                       </span><span class="c1">; then the stack was overwritten</span>
+<span class="nf">ret</span>
+<span class="nl">.fail:</span><span class="w"> </span><span class="nf">call</span><span class="w"> </span><span class="no">__stack_chk_fail</span>
+</code></pre></div>
+<h3>7.5 Modern defences</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Defence</th>
+<th>What it does</th>
+<th>How to see it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stack canary</td>
+<td>Secret value checked before <code>ret</code></td>
+<td><code>fs:0x28</code> and <code>__stack_chk_fail</code> in the code</td>
+</tr>
+<tr>
+<td>FORTIFY_SOURCE</td>
+<td>Swaps unsafe calls for checked versions when the buffer size is known</td>
+<td><code>__strcpy_chk</code>, <code>__printf_chk</code> imports</td>
+</tr>
+<tr>
+<td>NX / DEP</td>
+<td>The stack and heap aren't executable, so injected bytes can't run as code</td>
+<td><code>readelf -lW</code>: <code>GNU_STACK … RW</code> (no <code>E</code>)</td>
+</tr>
+<tr>
+<td>ASLR + PIE</td>
+<td>Code, stack, heap and libraries load at random addresses each run</td>
+<td><code>readelf -h</code>: <code>Type: DYN</code></td>
+</tr>
+<tr>
+<td>RELRO</td>
+<td>Makes the GOT read-only after loading</td>
+<td><code>readelf -lW</code>: <code>GNU_RELRO</code></td>
+</tr>
+<tr>
+<td>CET / IBT</td>
+<td><code>endbr64</code> marks valid indirect-jump targets; a shadow stack protects return addresses</td>
+<td><code>endbr64</code> at the start of every function</td>
+</tr>
+</tbody>
+</table></div>
+<p>Attackers developed techniques around each defence (return-oriented programming, information leaks), and defenders responded with more defences. Studying both sides is how you learn to write and review code safely. The real fix is not having the bug: bounded copies, safe languages, and tools such as AddressSanitizer (<code>-fsanitize=address</code>).</p>
+<hr />
+<h2>Study</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Do</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Install <a href="https://ghidra-sre.org" target="_blank" rel="noopener">Ghidra</a> (needs JDK 21). Work through its built-in beginner tutorial (Help → Contents and the <code>docs/GhidraClass/Beginner</code> folder in the install)</td>
+<td>8 h</td>
+</tr>
+<tr>
+<td>Re-solve two Bomb Lab phases using <strong>only Ghidra</strong>, then compare with your GDB notes</td>
+<td>4 h</td>
+</tr>
+<tr>
+<td>CS:APP section 3.10 (buffer overflows and defences), or the 15-213 "Machine-Level Programming V: Advanced Topics" slides</td>
+<td>4 h</td>
+</tr>
+<tr>
+<td>OpenSecurityTraining2 courses after Arch 1001: browse <a href="https://ost2.fyi" target="_blank" rel="noopener">ost2.fyi</a> for its reverse-engineering and debugger courses, and pick one</td>
+<td>15 h</td>
+</tr>
+<tr>
+<td>Practice: beginner reverse-engineering challenges on <a href="https://picoctf.org" target="_blank" rel="noopener">picoCTF</a> (free, permanently available practice problems) and <a href="https://crackmes.one" target="_blank" rel="noopener">crackmes.one</a> (challenges built to be cracked)</td>
+<td>ongoing</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>Labs</h2>
+<p><strong>7.1 Stripped vs. unstripped.</strong> Compile a small C program with three functions. Run <code>strip</code> on a copy. Open both in Ghidra, and in the stripped one recover all three function names and their parameter types.</p>
+<p><strong>7.2 Recover the algorithm.</strong> Write a small "license check" yourself (for example, the sum of the characters times 7 must equal 2541). Compile at <code>-O2</code>, strip it, and hand it to a friend, or wait a week. Then recover the rule using only Ghidra and write a valid key.</p>
+<p><strong>7.3 See the overflow.</strong> Build the <code>greet</code> program from lesson 7.4 with all three settings. Reproduce the table. In the unprotected build, use GDB to break at <code>greet</code>'s <code>ret</code>, run <code>x/8gx $rsp</code> and find your <code>A</code>s (<code>0x41</code>) where the return address should be.</p>
+<p><strong>7.4 Check the defences.</strong> On <code>/bin/ls</code> and on your own builds, use <code>readelf</code> to fill in the table from lesson 7.5 for each binary. If you have Python, <code>pip install pwntools</code> gives you a <code>checksec</code> command that does this automatically. Compare its output with yours.</p>
+<p><strong>7.5 AddressSanitizer.</strong> Compile <code>greet</code> with <code>-fsanitize=address -g</code> and run it with the long name. Read the report: it names the exact line and how many bytes overflowed. This is how professionals find these bugs before release.</p>
+<hr />
+<h2>Project: the Attack Lab</h2>
+<p>Download the <strong>self-study handout</strong> of the Attack Lab from the <a href="https://csapp.cs.cmu.edu/3e/labs.html" target="_blank" rel="noopener">CS:APP labs page</a>. You get two deliberately vulnerable programs. In five phases you redirect execution: first with code injection (on a target built without NX), then with return-oriented programming. It's designed to run safely on your own machine, and it's the standard way universities teach this material.</p>
+<p>Write up every phase: the bytes you supplied, where each one lands on the stack, and which defence from lesson 7.5 would have stopped it.</p>
+<hr />
+<h2>Quiz</h2>
+<ol>
+<li>When do you prefer static analysis, and when dynamic?</li>
+<li>Why does a stack buffer overflow let an attacker change control flow?</li>
+<li>How does a stack canary detect an overflow? What can't it detect?</li>
+<li>Why does NX stop "inject code onto the stack, then jump to it"?</li>
+<li>What does ASLR make harder, and what kind of bug defeats it?</li>
+<li>What's the single best defence against buffer overflows?</li>
+</ol>
+<details>
+<summary><strong>Answers</strong></summary>
+<ol>
+<li>Static: to get the overall structure, or when running the program is unsafe or impractical. Dynamic: to check real values, follow complex paths, or decode data that's only built at run time. In practice you use both</li>
+<li>The return address is stored on the stack above the buffer. Overwriting it chooses where <code>ret</code> sends the CPU</li>
+<li>A random value sits between the locals and the return address and is checked before <code>ret</code>; a linear overflow has to change it. It can't detect overwrites that skip the canary (an out-of-bounds index), overwrites of other locals before the check, or attacks where the canary value has leaked</li>
+<li>The stack's memory pages are marked non-executable, so the CPU faults if <code>rip</code> points there</li>
+<li>Knowing where code and data are. An information leak (a bug that reveals an address) defeats it</li>
+<li>Not having the bug: bounds-checked copies, memory-safe languages, code review, and testing with sanitizers and fuzzers</li>
+</ol>
+</details>
+<hr />
+<h2>Checkpoint</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-k="module-07-1"> <span>Lab 7.2: you recovered a check function from a stripped <code>-O2</code> binary</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="module-07-2"> <span>Lab 7.3: you found your input bytes on top of the return address in GDB</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="module-07-3"> <span>Attack Lab: all phases completed, with write-ups</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="module-07-4"> <span>You can look at any Linux binary and list which of the lesson 7.5 defences it has</span></label></li>
+</ul>
+<p><strong>Next:</strong> <a href="#module-08">Module 8: Performance and microarchitecture</a></p></article>
+<article id="p-module-08" hidden><h1>Module 8: Performance and microarchitecture</h1>
+<p><strong>Level:</strong> Advanced · <strong>Full-time:</strong> week 15 (about 35 h) · <strong>Part-time:</strong> about 4 weeks</p>
+<h2>Goals</h2>
+<p>By the end of this module you can:</p>
+<ul>
+<li>Explain pipelining, hazards, branch prediction, out-of-order execution and caches</li>
+<li>Predict which of two equivalent pieces of machine code runs faster, and why</li>
+<li>Measure performance properly and read <code>perf</code> output</li>
+<li>Recognise SIMD (vector) instructions in compiler output</li>
+</ul>
+<p>Machine code says <em>what</em> to compute. The <strong>microarchitecture</strong> (how one particular chip implements the ISA) decides how fast it happens. Two programs with the same instructions in a different order can differ in speed by 10×.</p>
+<hr />
+<h2>Lessons</h2>
+<h3>8.1 Pipelining</h3>
+<p>Instead of finishing one instruction before starting the next, the CPU works on several at once, each in a different stage, like a car factory line. The classic 5 stages are fetch, decode, execute, memory and write-back. Modern x86 cores have 15–20 stages. You can watch this in <a href="https://ripes.me" target="_blank" rel="noopener">Ripes</a> with the 5-stage processor (Module 4).</p>
+<p><strong>Hazards</strong> break the flow:</p>
+<ul>
+<li><strong>Data hazard:</strong> an instruction needs a result that isn't ready yet. Forwarding paths and stalls handle this.</li>
+<li><strong>Control hazard:</strong> after a branch, which instruction comes next? The CPU has to guess.</li>
+</ul>
+<h3>8.2 Branch prediction</h3>
+<p>The CPU <strong>predicts</strong> each branch and runs ahead speculatively. If it guessed wrong, it throws the work away. A misprediction costs roughly 15–20 cycles on a modern core. Predictors are very good at regular patterns and helpless with random ones.</p>
+<p>Experiment 1 in <a href="https://github.com/Alameen101/machinelanguage/blob/main/course/solutions/m08/bench.c" target="_blank" rel="noopener"><code>solutions/m08/bench.c</code></a> sums the values ≥ 128 in an array of 16 million random bytes, first in random order, then sorted. Same values, same instructions, same result. <strong>Measured on a cloud Intel Xeon (your numbers will differ):</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Build</th>
+<th>Random order</th>
+<th>Sorted</th>
+<th>Speed-up</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Real conditional jump (<code>-O1 -fno-if-conversion</code>)</td>
+<td>61 ms</td>
+<td>23–29 ms</td>
+<td><strong>2.2–2.7×</strong></td>
+</tr>
+<tr>
+<td>GCC's default <code>-O1</code>, which emits <code>cmovg</code> (no branch)</td>
+<td>45 ms</td>
+<td>36 ms</td>
+<td>1.3×</td>
+</tr>
+</tbody>
+</table></div>
+<p>With a real branch, sorting makes it predictable. With <code>cmov</code>, there's nothing to predict, so order barely matters. That's why compilers emit branchless code for short, unpredictable conditions.</p>
+<h3>8.3 Out-of-order and superscalar execution</h3>
+<p>A modern core decodes several instructions per cycle, keeps hundreds in flight, and runs each one as soon as its inputs are ready, not in program order. Results are still committed in order, so the program behaves as written. So:</p>
+<ul>
+<li><strong>Latency</strong> is how long one instruction takes to produce its result (for example, a floating-point add takes 2–4 cycles, depending on the chip).</li>
+<li><strong>Throughput</strong> is how many such instructions can <em>start</em> per cycle (often 2).</li>
+<li>A <strong>dependency chain</strong> (each step needs the previous result) runs at latency speed. Independent work runs at throughput speed.</li>
+</ul>
+<p>Experiment 3 adds up 65,536 doubles with one accumulator (every add waits for the previous one) and with four independent accumulators: <strong>3.0× faster</strong> on the same machine. The compiler can't make this change itself without <code>-ffast-math</code>, because floating-point addition isn't associative, and the reordered sum could round differently.</p>
+<h3>8.4 Caches</h3>
+<p>Main memory takes about 100 ns to answer, which is hundreds of cycles. So CPUs keep copies of recently used memory in caches:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Typical size</th>
+<th>Typical latency</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1 data</td>
+<td>32–48 KiB per core</td>
+<td>about 4–5 cycles</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>1–2 MiB per core</td>
+<td>about 12–16 cycles</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>tens of MiB, shared</td>
+<td>about 40–70 cycles</td>
+</tr>
+<tr>
+<td>DRAM</td>
+<td>GBs</td>
+<td>about 200+ cycles</td>
+</tr>
+</tbody>
+</table></div>
+<p>Memory moves in <strong>64-byte cache lines</strong>. Reading <code>a[0]</code> also brings in <code>a[1]</code>…<code>a[15]</code> (for 4-byte ints), and hardware <strong>prefetchers</strong> spot sequential access and fetch ahead. So <em>the order you touch memory matters enormously</em>.</p>
+<p>Experiment 2 sums a 4096 × 4096 int matrix (64 MiB) by rows (sequential addresses) and by columns (a 16 KiB jump each step): <strong>9–15× slower by columns</strong>, with exactly the same instructions and result.</p>
+<h3>8.5 SIMD: one instruction, many values</h3>
+<p>SSE (128-bit), AVX2 (256-bit) and AVX-512 registers hold several values at once. <code>vpaddd ymm0, ymm0, ymm1</code> adds 8 ints in one instruction. Compilers <strong>auto-vectorize</strong> simple loops at <code>-O2</code>/<code>-O3</code>. Look for <code>xmm</code>/<code>ymm</code>/<code>zmm</code> registers and <code>p</code>-prefixed or <code>v</code>-prefixed instructions in the output. RISC-V has a vector extension (RVV), and ARM has NEON and SVE.</p>
+<h3>8.6 Measuring properly</h3>
+<ul>
+<li>Time the <strong>best of many runs</strong> and check the result, so the compiler can't delete unused work.</li>
+<li>Look at the machine code you're actually timing (<code>objdump</code>), as experiment 1 showed.</li>
+<li>
+<p>Use hardware counters:</p>
+<div class="highlight"><pre><span></span><code>perf<span class="w"> </span>stat<span class="w"> </span>-e<span class="w"> </span>cycles,instructions,branch-misses,cache-misses<span class="w"> </span>./bench_branch
+</code></pre></div>
+<p><code>perf</code> is in the <code>linux-tools</code> package and may need extra permission settings. It doesn't work in most WSL setups or containers.
+- One change at a time; write the numbers down.</p>
+</li>
+</ul>
+<hr />
+<h2>Study</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Do</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/" target="_blank" rel="noopener">MIT 6.004 (OCW, Spring 2017)</a>: the pipelining and cache lectures</td>
+<td>8 h</td>
+</tr>
+<tr>
+<td>CS:APP chapter 5 (optimizing performance) and chapter 6 (the memory hierarchy), or the matching 15-213 slides</td>
+<td>10 h</td>
+</tr>
+<tr>
+<td>Agner Fog's optimization manuals, free at <a href="https://www.agner.org/optimize/" target="_blank" rel="noopener">agner.org/optimize</a>: read "Optimizing subroutines in assembly language", chapters 1–9, and skim "The microarchitecture of Intel, AMD and VIA CPUs" for your own CPU</td>
+<td>8 h</td>
+</tr>
+<tr>
+<td><a href="https://uops.info" target="_blank" rel="noopener">uops.info</a>: look up the latency and throughput of <code>add</code>, <code>imul</code>, <code>div</code>, <code>addsd</code> and <code>vpaddd</code> for your CPU</td>
+<td>1 h</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>Labs</h2>
+<p><strong>8.1</strong> Build and run <code>bench.c</code> both ways (see its header). Fill in a table with your own numbers. Then confirm with <code>objdump</code> that one build has a conditional jump in <code>sum_big</code> and the other a <code>cmovg</code>.</p>
+<p><strong>8.2</strong> In experiment 2, change the matrix to 512 × 512 (1 MiB). Does the row/column gap shrink? Explain using the cache sizes from <code>lscpu</code>.</p>
+<p><strong>8.3</strong> Add <code>chain8</code> (eight accumulators) to experiment 3. Does it beat <code>chain4</code>? Use latency and throughput from uops.info to explain where the improvement stops.</p>
+<p><strong>8.4</strong> Compile <code>bench.c</code> with <code>-O3 -c</code>, then with <code>-O3 -ffast-math -c</code>, and find <code>chain1</code> in each with <code>objdump -d -M intel</code>. GCC may rename it <code>chain1.constprop.0</code> after specialising it for the constant argument. The first build uses scalar <code>addsd</code>; the second uses packed <code>addpd</code> (two doubles at once). Explain why the vector version only appears with <code>-ffast-math</code>.</p>
+<p><strong>8.5</strong> If <code>perf</code> works on your machine, run <code>perf stat -e branch-misses</code> on both builds from lab 8.1 and connect the miss counts to the times.</p>
+<p><strong>8.6</strong> In Ripes's 5-stage processor, write a loop where each instruction depends on a load just before it. Count the stall cycles, then reorder the instructions to remove them.</p>
+<hr />
+<h2>Project: make it fast</h2>
+<p>Take your Module 5 <code>bubble_sort</code> (or the matrix sum, or a function of your own) and make it as fast as you can, in C and/or assembly:</p>
+<ol>
+<li>Measure the original properly (best of N, result checked).</li>
+<li>Make one change at a time, recording time <strong>and</strong> the reason you expected it to help.</li>
+<li>Explain the final result using this module's concepts: branches, caches, dependency chains, SIMD.</li>
+</ol>
+<p>Write it up as a one-page report with a table of versions and timings.</p>
+<hr />
+<h2>Quiz</h2>
+<ol>
+<li>Why does a sorted array make the branchy sum faster, but not the <code>cmov</code> version?</li>
+<li>What's the difference between latency and throughput?</li>
+<li>Why are four accumulators faster than one, and why won't the compiler make that change for doubles by itself?</li>
+<li>How big is a cache line, and why does it make row order fast?</li>
+<li>Name two ways to spot auto-vectorized code in disassembly.</li>
+<li>Why must a benchmark check its result?</li>
+</ol>
+<details>
+<summary><strong>Answers</strong></summary>
+<ol>
+<li>Sorted data makes the branch's outcome a long run of "no" then a long run of "yes", which the predictor learns, so there are almost no mispredictions. <code>cmov</code> has no branch, so there's nothing to mispredict either way</li>
+<li>Latency is the time from an instruction's inputs being ready to its result being ready. Throughput is how often a new instruction of that kind can start</li>
+<li>One accumulator makes a chain where each add waits for the previous add's latency. Four independent chains overlap in the pipeline. Floating-point addition isn't associative, so reordering could change the rounded result, and the compiler only allows that with <code>-ffast-math</code></li>
+<li>64 bytes on current x86 and most ARM cores. Sequential access uses every byte of each line fetched, and the prefetcher can predict the next lines</li>
+<li><code>xmm</code>/<code>ymm</code>/<code>zmm</code> registers used with packed instructions (<code>paddd</code>, <code>vaddps</code>…); the loop counter advancing by 4, 8 or 16 elements; a separate scalar loop afterwards for the leftover elements</li>
+<li>Otherwise the compiler may remove the computation because nothing uses it, and you'd be timing nothing. A wrong result also invalidates any speed-up</li>
+</ol>
+</details>
+<hr />
+<h2>Checkpoint</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-k="module-08-1"> <span>You reproduced all three experiments and can explain each result</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="module-08-2"> <span>You can look up and use an instruction's latency and throughput</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="module-08-3"> <span>Your optimisation report explains every speed-up with a concrete mechanism</span></label></li>
+</ul>
+<p><strong>Next:</strong> <a href="#module-09">Module 9: Capstone project</a></p></article>
+<article id="p-module-09" hidden><h1>Module 9: Capstone project</h1>
+<p><strong>Level:</strong> Expert · <strong>Full-time:</strong> weeks 16–18 (about 105 h) · <strong>Part-time:</strong> about 10 weeks</p>
+<p>The capstone proves you can use everything from Modules 1–8 on your own, on a project with real requirements, tests and a write-up. Pick <strong>one</strong> track. Track A is recommended: it reuses your Module 4 decoder and touches every part of the course.</p>
+<hr />
+<h2>Track A (recommended): a RISC-V emulator that runs real programs</h2>
+<p>Write a program (in Python, C, Rust, Go or anything else) that loads a RISC-V ELF executable and runs it, instruction by instruction, just as the CPU would.</p>
+<p><strong>Test programs are provided</strong> in <a href="https://github.com/Alameen101/machinelanguage/tree/main/course/capstone/rv32-tests" target="_blank" rel="noopener"><code>capstone/rv32-tests/</code></a>: <code>hello.c</code>, <code>fib.c</code> and <code>sort.c</code>, compiled for RV32IM Linux with no C library. Build them with:</p>
+<div class="highlight"><pre><span></span><code>bash<span class="w"> </span>course/capstone/rv32-tests/build.sh
+</code></pre></div>
+<p>Your emulator must produce exactly <a href="https://github.com/Alameen101/machinelanguage/blob/main/course/capstone/rv32-tests/expected-output.txt" target="_blank" rel="noopener"><code>expected-output.txt</code></a>, which was checked with QEMU and independently in Python. The three programs use only these 22 instructions:</p>
+<div class="highlight"><pre><span></span><code>add addi auipc beq bge blt bltu bne divu ecall jal jalr lbu lui lw remu sb slli srai sub sw xor
+</code></pre></div>
+<p>and two system calls: <code>a7 = 64</code> (write: <code>a0</code> = fd, <code>a1</code> = buffer address, <code>a2</code> = length) and <code>a7 = 93</code> (exit: <code>a0</code> = code).</p>
+<h3>Milestones</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Week</th>
+<th>Milestone</th>
+<th>Done when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16</td>
+<td><strong>Loader + core.</strong> Parse the ELF header and program headers (<code>struct</code> in Python is enough), copy each <code>PT_LOAD</code> segment into a memory array, set <code>pc</code> = entry point and <code>sp</code> = the top of a stack region. Fetch → decode (your Module 4 decoder) → execute for the R/I/S/B/U/J instructions</td>
+<td><code>hello.elf</code> prints its line and exits 0</td>
+</tr>
+<tr>
+<td>17</td>
+<td><strong>Complete the ISA.</strong> All of RV32I plus M (<code>mul</code>, <code>div</code>, <code>rem</code> and their variants), correct sign extension everywhere, <code>x0</code> always zero</td>
+<td><code>fib.elf</code> and <code>sort.elf</code> match the expected output exactly</td>
+</tr>
+<tr>
+<td>18</td>
+<td><strong>Tools + polish.</strong> A <code>--trace</code> mode that prints each instruction and changed register (compare against <code>objdump</code>); an instruction counter; a clear error for unknown instructions; README and write-up</td>
+<td>Everything below in "Deliverables"</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Going further (pick any)</h3>
+<ul>
+<li>Pass the official <a href="https://github.com/riscv-software-src/riscv-tests" target="_blank" rel="noopener">riscv-tests</a> suite for <code>rv32ui</code> and <code>rv32um</code>.</li>
+<li>Write your own C programs against <code>sys.h</code> and run them; add <code>read</code> (syscall 63) so programs can take input.</li>
+<li>Add a GDB-like debugger: breakpoints, single step, <code>x/</code> memory dump.</li>
+<li>Measure instructions per second, then make it faster. If you wrote it in Python, profile it and rewrite the hot path in C.</li>
+<li>Add the compressed extension (C): 16-bit instructions. Then build the tests without <code>-march=rv32im</code>'s restriction and see what the compiler uses.</li>
+</ul>
+<hr />
+<h2>Track B: an assembler that produces runnable programs</h2>
+<p>Write an assembler for a useful subset of <strong>RISC-V</strong> (or x86-64, which is much harder) that outputs a real ELF executable that Linux, or QEMU for RISC-V, will run.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Week</th>
+<th>Milestone</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16</td>
+<td>Two-pass assembler (Module 3) for RV32I with labels, all six formats and pseudo-instructions (<code>li</code>, <code>mv</code>, <code>j</code>, <code>call</code>, <code>ret</code>, <code>la</code>)</td>
+</tr>
+<tr>
+<td>17</td>
+<td><code>.text</code>/<code>.data</code> sections, <code>.word</code>/<code>.byte</code>/<code>.ascii</code> directives, correct relative offsets for branches and <code>jal</code>, <code>%hi</code>/<code>%lo</code> handling for <code>la</code></td>
+</tr>
+<tr>
+<td>18</td>
+<td>Write the ELF file yourself (header + program headers). Run it under <code>qemu-riscv32</code>. Check your bytes match GNU <code>as</code> for the same source</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Done when:</strong> your Module 4 RISC-V solutions, assembled by <em>your</em> assembler, produce byte-identical <code>.text</code> to the GNU assembler's, and a hello-world you assemble runs under QEMU.</p>
+<hr />
+<h2>Track C: finish the Nand2Tetris software stack</h2>
+<p>Complete <a href="https://www.nand2tetris.org/" target="_blank" rel="noopener">Nand2Tetris Part II</a>: Projects 7–8 (VM translator), 9 (a program in Jack), 10–11 (the Jack compiler) and 12 (the OS). Your compiler's output runs on the computer you built from NAND gates in Modules 2–3: a complete stack from logic gates to a high-level language, all your own work.</p>
+<p><strong>Done when:</strong> all of Projects 7–12 pass, and you can explain how one line of Jack becomes VM code, then Hack assembly, then the 16-bit words your CPU executes.</p>
+<hr />
+<h2>Track D: hardware</h2>
+<p>Build a CPU that runs machine code you write:</p>
+<ul>
+<li><strong>Ben Eater 8-bit computer</strong> (the kits from <a href="https://eater.net/8bit" target="_blank" rel="noopener">eater.net</a>): build it, then extend its instruction set (for example, add a "jump if not zero" or a subtract-with-carry) and write programs for it, <strong>or</strong></li>
+<li><strong>Turing Complete</strong> (the game): finish the campaign's CPU levels, then design your own ISA and write a non-trivial program in it, <strong>or</strong></li>
+<li><strong>FPGA</strong> (for experienced learners): implement RV32I in Verilog or VHDL on a cheap FPGA board, and run your Track A test programs on it.</li>
+</ul>
+<p><strong>Done when:</strong> the hardware runs a program with a loop and a subroutine that you hand-assembled, and you've documented the ISA and the control logic.</p>
+<hr />
+<h2>Deliverables (all tracks)</h2>
+<ol>
+<li><strong>A public or private Git repository</strong> with the code, a <code>README.md</code> explaining how to build, run and test it, and automated tests.</li>
+<li><strong>A write-up</strong> (about 3–5 pages) covering:<ul>
+<li>The architecture of your project, with a diagram</li>
+<li>Three bugs you hit, how you found each one (tools, traces), and what each taught you about machine code</li>
+<li>What you'd do with another month</li>
+</ul>
+</li>
+<li><strong>A demo:</strong> a 5-minute screen recording, or a live walkthrough for a friend or study group.</li>
+</ol>
+<h2>Self-assessment rubric</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Excellent</th>
+<th>Acceptable</th>
+<th>Not yet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Correctness</td>
+<td>All required tests pass, plus at least one "going further" item</td>
+<td>All required tests pass</td>
+<td>Some required tests fail</td>
+</tr>
+<tr>
+<td>Understanding</td>
+<td>The write-up explains <em>why</em> the machine behaves as it does, with byte-level examples</td>
+<td>Explains what the code does</td>
+<td>Describes only the steps taken</td>
+</tr>
+<tr>
+<td>Debugging</td>
+<td>Built tools (trace, disassembly, checks) and used them</td>
+<td>Used existing tools well</td>
+<td>Mostly trial and error</td>
+</tr>
+<tr>
+<td>Engineering</td>
+<td>Clean structure, tests run with one command, clear errors</td>
+<td>Works, with some rough edges</td>
+<td>Hard to build or run</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>Checkpoint: course complete when…</h2>
+<ul>
+<li class="task"><label><input type="checkbox" data-k="module-09-1"> <span>Your capstone meets every "done when" for your track</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="module-09-2"> <span>Your repository has a README, and its tests run with one command</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="module-09-3"> <span>Your write-up covers the architecture, three bugs and what's next</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="module-09-4"> <span>You've given your 5-minute demo</span></label></li>
+<li class="task"><label><input type="checkbox" data-k="module-09-5"> <span>You've ticked every item in the overview's "How to know you've become an expert" list</span></label></li>
+</ul>
+<hr />
+<h2>After the course: becoming an expert</h2>
+<p>Eighteen weeks gives you a strong foundation. Expertise comes from going deep in a direction and doing real work. Pick one:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Direction</th>
+<th>Next steps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Operating systems</strong></td>
+<td>MIT 6.1810 (Operating System Engineering), with its free labs on the xv6 teaching OS (RISC-V!) at pdos.csail.mit.edu/6.1810; the OSDev wiki (wiki.osdev.org): write a bootloader and kernel</td>
+</tr>
+<tr>
+<td><strong>Compilers</strong></td>
+<td><em>Crafting Interpreters</em> (free online at craftinginterpreters.com), then <em>Writing a C Compiler</em> (Nora Sandler, 2024), which targets x86-64 assembly</td>
+</tr>
+<tr>
+<td><strong>Security</strong></td>
+<td><a href="https://pwn.college" target="_blank" rel="noopener">pwn.college</a> (free, from Arizona State University), <a href="https://picoctf.org" target="_blank" rel="noopener">picoCTF</a>, more OpenSecurityTraining2 courses, and CTF competitions with a team</td>
+</tr>
+<tr>
+<td><strong>Embedded</strong></td>
+<td>An ARM Cortex-M or RISC-V microcontroller board: write bare-metal assembly that blinks an LED by writing to hardware registers</td>
+</tr>
+<tr>
+<td><strong>Performance</strong></td>
+<td>Agner Fog's manuals cover to cover; contribute benchmarks; read compiler output for real hot loops at work</td>
+</tr>
+<tr>
+<td><strong>Tools</strong></td>
+<td>Contribute to open-source projects you've used: Compiler Explorer, Ghidra (processor modules are written in its SLEIGH language), Ripes, RARS</td>
+</tr>
+</tbody>
+</table></div>
+<p>Keep a habit: once a week, take a small piece of real software, compile it, and read its machine code until you understand every instruction. That habit, kept for a year, is what turns this course into expertise.</p>
+<p><strong>Congratulations on finishing the course.</strong> Go back to <a href="index.html"><code>index.html</code></a> and look at the toy CPU again. You now know how to build every part of it, and how real CPUs go far beyond it.</p></article>
+    <div class="pager" id="pager"></div>
+  </main>
+</div>
+<footer><div>Built from the Markdown files in the course's <code>course/</code> folder by <code>course/tools/build_site.py</code>. The interactive toy computer is in <a href="index.html">index.html</a>.</div></footer>
+
+<script>
+{
+const P = [{"slug": "start-here", "label": "Start here", "title": "Start here: how to take this course", "tasks": 6}, {"slug": "overview", "label": "Course overview", "title": "Machine Language: Beginner to Expert", "tasks": 8}, {"slug": "module-01", "label": "1 \u00b7 Bits, bytes and the toy CPU", "title": "Module 1: Bits, bytes and the toy CPU", "tasks": 4}, {"slug": "module-02", "label": "2 \u00b7 Logic gates to a CPU", "title": "Module 2: From logic gates to a CPU", "tasks": 3}, {"slug": "module-03", "label": "3 \u00b7 Machine language", "title": "Module 3: Machine language and your first assembler", "tasks": 3}, {"slug": "module-04", "label": "4 \u00b7 RISC-V assembly", "title": "Module 4: RISC-V assembly", "tasks": 3}, {"slug": "module-05", "label": "5 \u00b7 x86-64 assembly", "title": "Module 5: x86-64 assembly on a real computer", "tasks": 4}, {"slug": "module-06", "label": "6 \u00b7 C to machine code", "title": "Module 6: How C becomes machine code", "tasks": 3}, {"slug": "module-07", "label": "7 \u00b7 Reverse engineering", "title": "Module 7: Reverse engineering and security", "tasks": 4}, {"slug": "module-08", "label": "8 \u00b7 Performance", "title": "Module 8: Performance and microarchitecture", "tasks": 3}, {"slug": "module-09", "label": "9 \u00b7 Capstone", "title": "Module 9: Capstone project", "tasks": 5}];
+const KEY = 'ml-course-progress-v1';
+const $ = id => document.getElementById(id);
+let done = {};
+try { done = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { done = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} };
+const boxes = slug => [...document.querySelectorAll('#p-' + slug + ' input[data-k]')];
+
+for (const b of document.querySelectorAll('input[data-k]')) b.checked = !!done[b.dataset.k];
+
+function counts() {
+  let all = 0, ok = 0;
+  const per = {};
+  for (const p of P) {
+    const bs = boxes(p.slug), n = bs.filter(b => b.checked).length;
+    per[p.slug] = [n, bs.length]; all += bs.length; ok += n;
+  }
+  return { all, ok, per };
+}
+
+function draw(cur) {
+  const c = counts(), pct = c.all ? Math.round(100 * c.ok / c.all) : 0;
+  $('pct').textContent = pct + '%';
+  $('cnt').textContent = c.ok + ' of ' + c.all + ' items done';
+  $('bar').style.width = pct + '%';
+  $('nav').innerHTML = P.map(p => {
+    const [n, t] = c.per[p.slug];
+    const tag = t ? (n === t ? '<small class="done">✓ done</small>' : '<small>' + n + '/' + t + '</small>') : '';
+    return '<li><a href="#' + p.slug + '"' + (p.slug === cur ? ' class="on" aria-current="page"' : '') + '><span>' + p.label + '</span>' + tag + '</a></li>';
+  }).join('');
+  const [n, t] = c.per[cur] || [0, 0];
+  $('pstat').hidden = !t;
+  $('pstat').textContent = t ? 'This page: ' + n + ' of ' + t + ' checklist items done' : '';
+}
+
+function show() {
+  const want = location.hash.slice(1);
+  const i = Math.max(0, P.findIndex(p => p.slug === want));
+  const p = P[i];
+  for (const a of document.querySelectorAll('article')) a.hidden = a.id !== 'p-' + p.slug;
+  $('cur').textContent = p.label;
+  document.title = p.title + ' · Machine language course';
+  const prev = P[i - 1], next = P[i + 1];
+  $('pager').innerHTML =
+    (prev ? '<a href="#' + prev.slug + '"><small>Previous</small>' + prev.label + '</a>' : '') +
+    (next ? '<a class="next" href="#' + next.slug + '"><small>Next</small>' + next.label + '</a>' : '');
+  draw(p.slug);
+  if (!matchMedia('(min-width:960px)').matches) $('menu').open = false;
+  window.scrollTo(0, 0);
+}
+
+document.addEventListener('change', e => {
+  const b = e.target;
+  if (!b.dataset || !b.dataset.k) return;
+  if (b.checked) done[b.dataset.k] = true; else delete done[b.dataset.k];
+  save();
+  const cur = (P.find(p => p.slug === location.hash.slice(1)) || P[0]).slug;
+  draw(cur);
+});
+
+let armed = false;
+$('reset').addEventListener('click', () => {
+  if (!armed) { armed = true; $('reset').textContent = 'Click again to clear every tick'; setTimeout(() => { armed = false; $('reset').textContent = 'Reset my progress'; }, 4000); return; }
+  done = {}; save();
+  for (const b of document.querySelectorAll('input[data-k]')) b.checked = false;
+  armed = false; $('reset').textContent = 'Reset my progress';
+  show();
+});
+
+for (const pre of document.querySelectorAll('article pre')) {
+  const btn = document.createElement('button');
+  btn.className = 'copy'; btn.type = 'button'; btn.textContent = 'Copy';
+  btn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(pre.querySelector('code').textContent); btn.textContent = 'Copied'; }
+    catch (e) { btn.textContent = 'Select and copy'; }
+    setTimeout(() => btn.textContent = 'Copy', 1500);
+  });
+  pre.appendChild(btn);
+}
+
+const wide = matchMedia('(min-width:960px)');
+const setMenu = () => { if (wide.matches) $('menu').open = true; };
+wide.addEventListener('change', setMenu);
+setMenu();
+addEventListener('hashchange', show);
+show();
+}
+</script>
+</body>
+</html>

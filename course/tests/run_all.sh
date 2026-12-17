@@ -60,6 +60,14 @@ else
   echo "SKIP  capstone programs (install gcc-riscv64-linux-gnu and qemu-user)"
 fi
 
+echo "== Course website"
+if python3 -c "import markdown, pymdownx" 2>/dev/null; then
+  python3 tools/build_site.py "$T/site.html" >/dev/null && cmp -s "$T/site.html" ../course.html \
+    && pass "course.html is up to date with the Markdown files" || bad "course.html is out of date: run python3 course/tools/build_site.py"
+else
+  echo "SKIP  course.html check (pip install markdown pymdown-extensions)"
+fi
+
 echo "== Examples"
 nasm -f elf64 ../examples/add.asm -o "$T/add.o" && ld "$T/add.o" -o "$T/add"
 "$T/add"; [ $? -eq 8 ] && pass "examples/add.asm exits with 8" || bad "examples/add.asm"

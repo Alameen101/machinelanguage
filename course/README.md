@@ -2,6 +2,8 @@
 
 A full-time course that takes you from "what is a bit?" to reading, writing, debugging and reverse-engineering real machine code on x86-64 and RISC-V.
 
+**New here? Read [START-HERE.md](START-HERE.md) first**: step-by-step setup and instructions. Prefer a website? Open `course.html` in the top folder.
+
 It's built on the free courses and tools in [`../LEARNING-PATH.md`](../LEARNING-PATH.md). This course is the plan that ties them together: what to study each day, written lessons, exercises with tested solutions, projects, quizzes and checkpoints.
 
 ---
@@ -85,6 +87,7 @@ Every module has the same parts: **goals**, short **lessons**, **study** assignm
 ```
 course/
   README.md                 this page
+  START-HERE.md             step-by-step instructions and the 18-week calendar
   module-01 … module-09     the lessons
   tools/toycpu.py           the toy CPU from index.html, on the command line
   solutions/m01/            toy CPU programs (Module 1)
@@ -93,8 +96,9 @@ course/
   solutions/m05/            x86-64 solutions and projects (Module 5)
   solutions/m08/            performance experiments (Module 8)
   capstone/rv32-tests/      test programs for the emulator capstone (Module 9)
-  tests/run_all.sh          builds and checks every solution (18 checks)
+  tests/run_all.sh          builds and checks every solution and the website (19 checks)
   tests/harness.c           C test program used for Modules 4 and 5
+  tools/build_site.py       rebuilds ../course.html from these Markdown files
 ```
 
 **About solutions:** try every exercise yourself first, for at least 30 minutes, before opening a solution. No solutions are given for Nand2Tetris projects, because the course authors ask people not to publish them. Their own forums are the place to get unstuck.

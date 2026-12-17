@@ -96,6 +96,16 @@ Build a CPU that runs machine code you write:
 
 ---
 
+## Checkpoint: course complete when…
+
+- [ ] Your capstone meets every "done when" for your track
+- [ ] Your repository has a README, and its tests run with one command
+- [ ] Your write-up covers the architecture, three bugs and what's next
+- [ ] You've given your 5-minute demo
+- [ ] You've ticked every item in the overview's "How to know you've become an expert" list
+
+---
+
 ## After the course: becoming an expert
 
 Eighteen weeks gives you a strong foundation. Expertise comes from going deep in a direction and doing real work. Pick one:
