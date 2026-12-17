@@ -2,3 +2,4 @@
 examples/*.o
 examples/add
 examples/hello
+course/capstone/rv32-tests/*.elf

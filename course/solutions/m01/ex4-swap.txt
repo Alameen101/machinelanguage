@@ -1,0 +1,17 @@
+; Exercise 1.9: swap the bytes at 14 and 15 (using 13 as a temporary), then output both
+0001 1110  ; 0: LDA 14
+0100 1101  ; 1: STA 13   temp = mem[14]
+0001 1111  ; 2: LDA 15
+0100 1110  ; 3: STA 14   mem[14] = mem[15]
+0001 1101  ; 4: LDA 13
+0100 1111  ; 5: STA 15   mem[15] = temp
+0001 1110  ; 6: LDA 14
+1110 0000  ; 7: OUT
+0001 1111  ; 8: LDA 15
+1110 0000  ; 9: OUT
+1111 0000  ; 10: HLT
+0000 0000  ; 11
+0000 0000  ; 12
+0000 0000  ; 13: temp
+0000 0111  ; 14: 7
+0000 1001  ; 15: 9

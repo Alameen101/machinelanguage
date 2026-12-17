@@ -5,6 +5,7 @@ A starter kit for understanding machine language: the raw numbers a processor ac
 | File | What it is |
 |---|---|
 | [`index.html`](index.html) | **Start here.** An interactive explainer with a working toy 8-bit computer. Step through its fetch, decode and execute cycle, click bits to rewrite its program, and see how real x86 and ARM chips encode the same thing. Open it in any browser. |
+| [`course/`](course/README.md) | **The full course, beginner to expert:** 9 modules over 18 weeks full-time, with lessons, labs, tested solutions, projects, quizzes and a capstone. |
 | [`LEARNING-PATH.md`](LEARNING-PATH.md) | Courses (mostly free), books, every tool you'll need, setup for Windows, Mac and Linux, and a week-by-week plan. |
 | [`examples/`](examples/) | Tested x86-64 Linux programs (`add.asm`, `hello.asm`, `add.c`) to assemble, run, disassemble and step through. |
 
@@ -15,7 +16,7 @@ A CPU only understands numbers. Each instruction is a pattern of bits. Some bits
 ## Quick start
 
 1. Open `index.html` in a browser.
-2. Read the "short version" at the top of `LEARNING-PATH.md`.
+2. Start the course: [`course/README.md`](course/README.md), then [Module 1](course/module-01-bits-and-bytes.md).
 3. On Linux or WSL, try your first real program:
 
 ```bash

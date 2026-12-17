@@ -8,6 +8,8 @@ Items marked ☑️ are long-standing, well-known resources that weren't re-chec
 
 ## The short version
 
+> For a structured, day-by-day version of this path with lessons, exercises, tested solutions and projects, see the full course in [`course/`](course/README.md).
+
 1. **Start here (1 hour):** open `index.html` in this repo and work through the toy computer and the "Things to try" section.
 2. **Foundations (3–6 weeks):** *Crash Course Computer Science* videos, then **Nand2Tetris Part I** (free). That gives you the full path from logic gates to machine code.
 3. **Your first real assembly (2–4 weeks):** RISC-V, using the **Ripes** or **RARS** simulators. RISC-V is small and clean, so it's the easiest real instruction set to learn first.

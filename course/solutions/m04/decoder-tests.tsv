@@ -1,0 +1,30 @@
+# RV32I decoding test vectors for the Module 4 project.
+# Generated with the GNU assembler and objdump (-M no-aliases,numeric).
+# Branch and jal offsets are relative to the instruction's own address, in bytes.
+# Columns: hex word <TAB> expected assembly
+007302b3	add x5, x6, x7
+40c58533	sub x10, x11, x12
+003170b3	and x1, x2, x3
+00a4e433	or x8, x9, x10
+00f746b3	xor x13, x14, x15
+007312b3	sll x5, x6, x7
+00c5a533	slt x10, x11, x12
+00350513	addi x10, x10, 3
+ff010113	addi x2, x2, -16
+0ff37293	andi x5, x6, 255
+00229293	slli x5, x5, 2
+00052303	lw x6, 0(x10)
+ff812383	lw x7, -8(x2)
+00154303	lbu x6, 1(x10)
+01c2a223	sw x28, 4(x5)
+00112623	sw x1, 12(x2)
+00b50463	beq x10, x11, +8
+fe029ae3	bne x5, x0, -12
+00734863	blt x6, x7, +16
+fe055ee3	bge x10, x0, -4
+123452b7	lui x5, 0x12345
+00001317	auipc x6, 0x1
+001000ef	jal x1, +2048
+ff9ff06f	jal x0, -8
+00008067	jalr x0, 0(x1)
+00000073	ecall
